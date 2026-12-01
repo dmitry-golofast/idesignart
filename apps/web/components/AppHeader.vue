@@ -446,6 +446,11 @@ const hasIcon = computed(
 /* Мобильное меню */
 .hd-mobile {
   border-top: 1px solid var(--color-line);
+  /* Шапка фиксированной высоты (--header-height): меню выпадает за её блок,
+     и фон шапки на него не распространяется — красим панель сами. Непрозрачной:
+     blur потомку здесь не поможет — шапка с backdrop-filter образует backdrop
+     root, и меню «видит» только содержимое шапки, а не страницу за ней */
+  background-color: var(--color-canvas);
 }
 
 .hd-mobile-inner {

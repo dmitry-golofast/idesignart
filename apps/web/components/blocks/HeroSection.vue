@@ -332,11 +332,16 @@ const ctaOrbIcon = computed(() => {
   padding-bottom: 1.25rem;
 }
 
-/* Заголовок — гигантский, во всю ширину (ayocin «ATMOS LAMP») */
+/* Заголовок — гигантский, во всю ширину (ayocin «ATMOS LAMP»).
+   10.5vw — строка «ПРОСТРАНСТВО.» (~8.4em) занимает всю ширину контента.
+   Без нижнего порога: жёсткий минимум (был 3rem) на телефонах оказывался
+   шире экрана, и строки рвались посреди слова — на 390px «ПРОСТРАНСТВ / О.».
+   Размер привязан к этой строке: при замене заголовка в CMS на более длинный
+   слово снова не влезет */
 .hero-title {
   margin: 0;
   font-weight: 800;
-  font-size: clamp(3rem, 10.5vw, 13rem);
+  font-size: min(10.5vw, 13rem);
   line-height: 0.96;
   letter-spacing: -0.04em;
   text-transform: uppercase;
@@ -392,6 +397,8 @@ const ctaOrbIcon = computed(() => {
   letter-spacing: 0.12em;
   color: currentColor;
   opacity: 0.7;
+  /* «© 2026» не разрывается между знаком и годом на узких экранах */
+  white-space: nowrap;
 }
 
 /* ---------- низ секции: описание и CTA примыкают к группе ---------- */
