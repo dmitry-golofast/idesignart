@@ -78,7 +78,7 @@ export function useLeadForm() {
     }
 
     try {
-      const res = await $fetch(`${base}/api/leads`, {
+      await $fetch(`${base}/api/leads`, {
         method: 'POST',
         body: {
           name: parsed.data.name,

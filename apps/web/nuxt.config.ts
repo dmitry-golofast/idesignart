@@ -5,6 +5,9 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   modules: [
+    // Генерирует .nuxt/eslint.config.mjs — от него наследуется eslint.config.mjs
+    // в корне приложения. Без модуля pnpm lint падает: ESLint не находит конфиг
+    '@nuxt/eslint',
     '@nuxt/image',
     '@nuxt/ui',
     '@nuxtjs/sitemap',

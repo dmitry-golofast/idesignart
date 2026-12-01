@@ -70,11 +70,6 @@ const heroImg = computed(() => {
   return url.startsWith('http') ? url : `${payloadBase}${url}`
 })
 
-const propertyLabels: Record<string, string> = {
-  apartment: 'Квартира', house: 'Дом', office: 'Офис',
-  hospitality: 'HoReCa', retail: 'Retail', other: 'Другое',
-}
-
 // FAQ для аккордеона UI kit: label/content/value — поля элемента UAccordion
 const faqItems = computed(() =>
   (service.value.faqs ?? []).map((f, i) => ({ label: f.question, content: f.answer, value: String(i) })),

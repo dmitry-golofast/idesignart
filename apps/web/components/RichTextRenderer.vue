@@ -83,11 +83,6 @@ function headingTag(tag?: string | string[]): string {
   if (Array.isArray(tag)) return tag[0] || 'h2'
   return tag || 'h2'
 }
-
-/** inline-форматирование текста -> <span> с классами, либо plain текст */
-function renderText(text: string, format = 0): string {
-  return text
-}
 </script>
 
 <template>

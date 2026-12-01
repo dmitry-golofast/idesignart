@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Category, Post } from '#shared/types/payload'
+import type { Post } from '#shared/types/payload'
 
 const route = useRoute()
 const slug = route.params.slug as string
