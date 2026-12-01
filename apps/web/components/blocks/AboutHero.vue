@@ -63,7 +63,7 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
           <p class="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-ink-muted)]">
             {{ descriptionText }}
           </p>
-          <NuxtLink to="/portfolio" class="about-portfolio-link mt-8">
+          <NuxtLink to="/#portfolio-grid" class="about-portfolio-link mt-8">
             Смотреть портфолио
             <span aria-hidden="true">→</span>
           </NuxtLink>

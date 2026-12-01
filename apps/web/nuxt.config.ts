@@ -91,6 +91,17 @@ export default defineNuxtConfig({
     allow: '/',
   },
 
+  // ===== Редиректы =====
+  // Страница /portfolio (список всех проектов) убрана — портфолио живёт
+  // секцией на главной. URL был в sitemap и во внутренних ссылках, поэтому
+  // старые адреса (поиск, закладки) ведут на эту секцию. Правило точное:
+  // страницы кейсов /portfolio/[slug] не затрагивает.
+  routeRules: {
+    '/portfolio': {
+      redirect: { to: '/#portfolio-grid', statusCode: 301 },
+    },
+  },
+
   // ===== Роутинг /admin, /api и прочих путей Payload =====
   // Админка и API same-origin на любом окружении: в dev их проксирует
   // server/middleware/payload-proxy.ts на админ-сервер (:3001), в проде —

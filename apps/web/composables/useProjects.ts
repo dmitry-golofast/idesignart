@@ -3,7 +3,7 @@ import type { ProjectsResponse } from '../shared/payload-helpers'
 
 /**
  * Список проектов (портфолио) с фильтрами.
- * Используется на /portfolio и в блоках «Избранные проекты».
+ * Используется в блоке «Наши работы» (PortfolioShowcase).
  */
 export function useProjects(options: {
   limit?: number

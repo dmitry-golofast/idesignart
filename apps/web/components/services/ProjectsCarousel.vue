@@ -6,7 +6,7 @@ import type { Project } from '#shared/types/payload'
  * карусель карточек проектов на готовом UCarousel из UI kit.
  *
  * Это отдельный компактный список, а не полноэкранный блок главной
- * (BlocksPortfolioMasonry): на посадочной странице услуги примеры
+ * (BlocksPortfolioShowcase): на посадочной странице услуги примеры
  * дополняют текст и не должны перебивать его по масштабу. Карточка —
  * та же, что в портфолио (BlocksPortfolioProjectCard). На узких экранах
  * листается свайпом, от sm — стрелками.
@@ -24,8 +24,9 @@ defineProps<{
         <h2 class="text-[1.75rem] leading-[1.1] lg:text-[2.5rem]">
           {{ title || 'Примеры работ' }}
         </h2>
-        <!-- Стрелку добавляет сам .link-arrow (::after) -->
-        <NuxtLink to="/portfolio" class="link-arrow pb-1 text-base">
+        <!-- Ведёт на секцию портфолио главной (отдельной страницы /portfolio нет);
+             стрелку добавляет сам .link-arrow (::after) -->
+        <NuxtLink to="/#portfolio-grid" class="link-arrow pb-1 text-base">
           Все проекты
         </NuxtLink>
       </div>
