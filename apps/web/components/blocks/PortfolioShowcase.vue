@@ -24,6 +24,11 @@ import type { Category, Project } from '#shared/types/payload'
  *
  * Данные: проекты из Payload (ручной выбор в админке либо featured),
  * категории типа «Проект» — навигация в нижней строке.
+ *
+ * Управление: на десктопе — миниатюры и стрелки справа под сценой. На
+ * мобильном (<768) миниатюр нет: по центру точки (= числу проектов),
+ * стрелки слева и справа от них — та же строка, что в мобильном
+ * «Как мы работаем» (ProcessSteps).
  */
 defineOptions({ inheritAttrs: false })
 
@@ -46,7 +51,10 @@ const manualProjects = computed(() =>
 )
 
 const { data } = useProjects({ featured: manualProjects.value.length === 0, limit: props.limit || 6 })
-const projects = computed(() =>
+/* Имя не совпадает с prop projects (ручной выбор из CMS) намеренно: это итоговый
+   список для показа — ручной выбор, а без него — featured. Одноимённая
+   computed-переменная перекрывала prop (vue/no-dupe-keys) */
+const displayProjects = computed(() =>
   manualProjects.value.length ? manualProjects.value : (data.value?.docs || []),
 )
 
@@ -59,8 +67,8 @@ const direction = ref<1 | -1>(1)
    Vue — ключ перезапускает CSS-анимацию, слои меняются мгновенно */
 const previous = ref<Project | null>(null)
 
-const current = computed(() => projects.value[active.value])
-const total = computed(() => projects.value.length)
+const current = computed(() => displayProjects.value[active.value])
+const total = computed(() => displayProjects.value.length)
 
 function go(i: number, dir?: 1 | -1) {
   if (total.value === 0) return
@@ -88,7 +96,7 @@ const categories = computed(() =>
 
 /** Проекты текущей категории в загруженной выборке */
 const projectSlugsOf = (slug: string) =>
-  projects.value.filter(p =>
+  displayProjects.value.filter(p =>
     (p.categories ?? []).some(c => typeof c === 'object' && c !== null && c.slug === slug),
   )
 
@@ -100,7 +108,7 @@ const activeCategorySlug = computed(() => {
 })
 
 function jumpToCategory(slug: string) {
-  const i = projects.value.findIndex(p =>
+  const i = displayProjects.value.findIndex(p =>
     (p.categories ?? []).some(c => typeof c === 'object' && c !== null && c.slug === slug),
   )
   if (i >= 0) go(i)
@@ -143,7 +151,8 @@ const metaLine = computed(() => {
 })
 
 /* Каменные кубы (фирменный знак «i»): позиции и размеры — в CSS-классах,
-   speed — коэффициент параллакса (px сдвига на единицу --cs, усилен ×3).
+   speed — коэффициент параллакса (px сдвига на единицу --cs, усилен ×3;
+   на мобильном общий ход дополнительно умножается на --cs-scale из CSS).
    Кубы отстают от скролла: пока блок въезжает на экран, они сидят ниже
    базовой точки, при полном размещении блока встают ровно на свои
    места (позиции как на референсе), при прокрутке дальше — уплывают вверх */
@@ -211,9 +220,12 @@ onBeforeUnmount(() => {
   >
     <!-- Фирменный фон: тёплое свечение за сценой + зерно (псевдоэлементы) -->
 
-    <!-- Каменные кубы (задний план) — появляются после сцены, уходят
-         параллаксом при прокрутке, клики не перехватывают -->
-    <div class="cubes" data-reveal="fade" style="--reveal-delay: 500ms" aria-hidden="true">
+    <!-- Каменные кубы — появляются после сцены, уходят параллаксом
+         при прокрутке, клики не перехватывают. Reveal — на каждом кубе,
+         а не на контейнере: data-reveal даёт контейнеру will-change
+         (и opacity на время появления), тот создаёт stacking context,
+         и все кубы — даже передние — оказываются за сценой -->
+    <div class="cubes" aria-hidden="true">
       <img
         v-for="c in CUBES"
         :key="c.cls"
@@ -223,7 +235,8 @@ onBeforeUnmount(() => {
         alt=""
         class="cube"
         :class="c.cls"
-        :style="{ '--cs-speed': c.speed }"
+        data-reveal="fade"
+        :style="{ '--cs-speed': c.speed, '--reveal-delay': '500ms' }"
         loading="lazy"
         decoding="async"
         draggable="false"
@@ -309,19 +322,14 @@ onBeforeUnmount(() => {
     <!-- Пустая выборка -->
     <div v-else class="stage-empty" data-reveal>
       <p>Проекты скоро появятся в этом разделе.</p>
-      <NuxtLink to="/portfolio" class="panel-link mt-6">
-        <span class="panel-link-orb" aria-hidden="true">
-          <UIcon name="i-lucide-arrow-right" class="h-4.5 w-4.5" />
-        </span>
-        <span class="panel-link-label">Все проекты</span>
-      </NuxtLink>
     </div>
 
-    <!-- Управление: миниатюры + стрелки -->
+    <!-- Управление: на десктопе миниатюры + стрелки, на мобильном — точки
+         по центру (= числу проектов), стрелки слева и справа от них -->
     <div v-if="total > 1" class="controls" data-reveal="fade" style="--reveal-delay: 150ms">
       <div class="thumbs" role="group" aria-label="Миниатюры проектов">
         <button
-          v-for="(p, i) in projects"
+          v-for="(p, i) in displayProjects"
           :key="p.id"
           type="button"
           class="thumb"
@@ -340,6 +348,19 @@ onBeforeUnmount(() => {
             decoding="async"
           />
         </button>
+      </div>
+
+      <div class="dots" role="group" aria-label="Проекты">
+        <button
+          v-for="(p, i) in displayProjects"
+          :key="p.id"
+          type="button"
+          class="dot"
+          :class="{ 'is-active': i === active }"
+          :aria-label="`Показать проект ${p.title}`"
+          :aria-current="i === active"
+          @click="go(i)"
+        />
       </div>
 
       <div class="nav">
@@ -728,6 +749,32 @@ onBeforeUnmount(() => {
   transform: translateY(-2px);
 }
 
+/* Точки — мобильная замена миниатюрам (на десктопе скрыты). Размер и шаг —
+   как у каруселей UI kit (12px / 12px), чтобы совпадать с мобильным
+   «Как мы работаем». Активная — золотом, как активная категория блока */
+.dots {
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(246, 241, 231, 0.4);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-premium);
+}
+.dot.is-active {
+  background-color: var(--color-gold);
+}
+.dot:focus-visible {
+  outline: 2px solid rgba(246, 241, 231, 0.9);
+  outline-offset: 2px;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -836,8 +883,10 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Без z-index: контейнер не создаёт stacking context, и каждый куб
-     сам решает, перед сценой он (z 25) или за рамкой с фото (z 5) */
+  /* Без z-index, transform и opacity: контейнер не создаёт stacking
+     context, и каждый куб сам решает, перед сценой он (z 25) или за
+     рамкой с фото (z 5). Поэтому reveal висит на самих кубах —
+     data-reveal на этом контейнере запирал бы все кубы за сценой */
 }
 
 .cube {
@@ -848,7 +897,9 @@ onBeforeUnmount(() => {
      кубы ещё ниже, при полном размещении блока --cs = 0 и они стоят
      на 100px ниже базовых позиций, дальше уезжают вверх.
      Статический наклон живёт в rotate */
-  translate: 0 calc(100px + var(--cs, 0) * var(--cs-speed, 0) * 1px);
+  translate: 0 calc(
+    100px + var(--cs, 0) * var(--cs-speed, 0) * var(--cs-scale, 1) * 1px
+  );
 }
 
 /* Позиции по референсу: два верхних куба раздвинуты по краям блока
@@ -882,10 +933,15 @@ onBeforeUnmount(() => {
   rotate: 14deg;
   z-index: 5;
 }
+/* Правый камень привязан к высоте вьюпорта: на невысоких экранах
+   (ноутбуки 1366×768) полноразмерный дотягивается до ряда миниатюр
+   и стрелок и садится под них. За край экрана уходит та же доля камня,
+   что и в базовом размере */
 .cube-e {
-  width: 440px;
+  --w: min(440px, max(260px, calc(74vh - 256px)));
+  width: var(--w);
   top: 22%;
-  right: -130px;
+  right: calc(var(--w) * -0.295);
   rotate: -6deg;
   z-index: 25;
 }
@@ -893,8 +949,8 @@ onBeforeUnmount(() => {
 /* ---------- адаптив ---------- */
 @media (max-width: 1279px) {
   .cube-e {
-    width: 340px;
-    right: -160px;
+    --w: min(340px, max(240px, calc(74vh - 256px)));
+    right: calc(var(--w) * -0.47);
   }
   .cube-c {
     width: 360px;
@@ -908,25 +964,45 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 767px) {
+  /* Отступы по краям минимальные: рамка занимает всю контентную зону */
+  .showcase {
+    padding-inline: 12px;
+  }
+
   .stage {
     min-height: min(64svh, 560px);
   }
 
-  /* Оставляем только два компактных куба по углам */
-  .cube-a {
-    width: 92px;
-    top: 1.5%;
-    left: 3%;
+  .frame {
+    width: 100%;
   }
-  .cube-d {
-    width: 84px;
-    top: 2%;
-    right: 3%;
+
+  /* Два куба разного размера. Крупный — тот же правый камень, что на
+     десктопе (cube-e): на переднем плане, нависает над правым верхним
+     углом рамки и уходит за край экрана. Мелкий (cube-a) — за рамкой,
+     у номера главы. Ширина крупного ограничена и по высоте вьюпорта —
+     в ландшафте он не занимает пол-экрана. Остальные скрыты */
+  .cube-a {
+    width: clamp(64px, 19vw, 100px);
+    top: 1.5%;
+    left: -16px;
+  }
+  .cube-e {
+    width: clamp(120px, min(42vw, 28vh), 220px);
+    top: 64px;
+    right: -44px;
   }
   .cube-b,
   .cube-c,
-  .cube-e {
+  .cube-d {
     display: none;
+  }
+
+  /* Параллакс на мобильном усилен ×1.4: ход кубов в пикселях тот же,
+     что на десктопе, и на маленьком экране выглядит тише. Соотношение
+     скоростей кубов то же, что на десктопе */
+  .cubes {
+    --cs-scale: 1.4;
   }
 
   /* Панель — снизу, градиентом вверх от нижней кромки */
@@ -949,12 +1025,25 @@ onBeforeUnmount(() => {
     height: 2.5rem;
   }
 
+  /* Управление: миниатюр нет — по центру точки, стрелки слева и справа
+     от них (та же строка, что в мобильном «Как мы работаем») */
   .controls {
-    justify-content: space-between;
+    justify-content: center;
+    gap: 1rem;
   }
-  .thumb {
-    width: 4.25rem;
-    height: 2.875rem;
+  .thumbs {
+    display: none;
+  }
+  .dots {
+    display: flex;
+  }
+  /* Обёртка стрелок растворяется: кнопки встают детьми .controls,
+     «назад» уходит в левый конец ряда — перед точками */
+  .nav {
+    display: contents;
+  }
+  .nav-btn:first-child {
+    order: -1;
   }
   .nav-btn {
     width: 2.5rem;
@@ -965,6 +1054,16 @@ onBeforeUnmount(() => {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.9rem;
+  }
+}
+
+/* Узкие телефоны: заголовок главы переносится на две строки, шапка выше
+   на строку — передний куб уходит вниз на ту же высоту и не касается
+   заголовка. Порог с запасом: перенос зависит от ширины текста, куб
+   лучше стоит чуть ниже, чем на букве */
+@media (max-width: 389px) {
+  .cube-e {
+    top: 106px;
   }
 }
 
