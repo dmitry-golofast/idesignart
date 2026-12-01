@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Media, Service } from '#shared/types/payload'
 
 /**
@@ -21,6 +21,14 @@ import type { Media, Service } from '#shared/types/payload'
  * с базовой задержкой (после «прорисовки» рендера): чистый fade без
  * смещения («на своих местах»); задержки перемешиваются на клиенте
  * после монтирования, чтобы не ловить hydration mismatch.
+ *
+ * На телефоне (до 768px) ряды строит скрипт по ширине экрана: до 480px —
+ * по 2 соты в ряду, 480–767px — 3/2/3/2 со сдвигом через ряд. Кластер
+ * симметричен, размер соты считается от ширины контента — все соты
+ * целиком внутри экрана, ничего не обрезается. Высота секции при этом
+ * не фиксирована: крупным сотам нужно больше места, чем есть в экране.
+ * То же — в любом окне до 1024px шириной и ниже 700px высотой (телефон
+ * горизонтально).
  *
  * Данные: услуги из Payload через useServices() либо через props.
  */
@@ -49,16 +57,53 @@ const services = computed(() =>
     .map((s) => ({ ...s, cardImage: populated(s.cardImage) })),
 )
 
-/* ---------- раскладка сот: ряды 4 / 3 / 3 = 10 ячеек ---------- */
-const ROW_SIZES = [4, 3]
-const MAX_ROWS = 3
+/* ---------- раскладка сот: ряды зависят от ширины экрана ---------- */
+/* perRow — сот в полном ряду; неполные ряды короче на одну соту (4/3, 3/2),
+   ровные ряды по 2 идут без сокращения.
+   stair — «лестница» широких экранов: каждый ряд на пол-соты правее
+   предыдущего. На телефонах сдвиг чередуется (0 / пол-соты), и кластер
+   остаётся симметричным */
+interface HoneyLayout {
+  min: number
+  perRow: number
+  stair: boolean
+}
+
+/* Телефон: по 2 соты в ряду — крупнее и целиком внутри экрана;
+   крупный телефон: 3/2/3/2; планшет и десктоп: «лестница» 4/3/3.
+   Пороги дублируют @media в стилях (телефонная раскладка — до 768px) */
+const HONEY_LAYOUTS: HoneyLayout[] = [
+  { min: 0, perRow: 2, stair: false },
+  { min: 480, perRow: 3, stair: false },
+  { min: 768, perRow: 4, stair: true },
+]
+
+/* SSR не знает ширину экрана — по умолчанию раскладка широкого экрана,
+   на клиенте после монтирования она пересчитывается. Соты до reveal
+   невидимы (opacity: 0 при .has-js), поэтому пересчёт незаметен */
+const layoutIdx = ref(HONEY_LAYOUTS.length - 1)
+const layout = computed<HoneyLayout>(() => HONEY_LAYOUTS[layoutIdx.value]!)
+
+function measureLayout() {
+  const w = window.innerWidth
+  let idx = 0
+  for (let i = 0; i < HONEY_LAYOUTS.length; i++) {
+    if (w >= HONEY_LAYOUTS[i]!.min) idx = i
+  }
+  layoutIdx.value = idx
+}
 
 const honeyCells = computed(() => {
+  const { perRow, stair } = layout.value
+  /* «Лестница» — три ряда (секция жёстко вписана в экран, лишние соты
+     обрезались бы), телефонная раскладка — до шести */
+  const maxRows = stair ? 3 : 6
   const rows: { svcIdx: number; i: number }[][] = []
   let start = 0
   let k = 0 // плоский индекс ячейки — для каскадных задержек
-  for (let ri = 0; ri < MAX_ROWS && start < services.value.length; ri++) {
-    const size = ROW_SIZES[ri % ROW_SIZES.length]!
+  for (let ri = 0; ri < maxRows && start < services.value.length; ri++) {
+    const full = perRow === 2 || ri % 2 === 0
+    const size = full ? perRow : perRow - 1
     const row = services.value
       .slice(start, start + size)
       .map((_, ci) => ({ svcIdx: start + ci, i: k++ }))
@@ -76,6 +121,9 @@ const HEX_BASE_DELAY = 1900
 
 const hexDelays = ref<number[]>([])
 onMounted(() => {
+  measureLayout()
+  window.addEventListener('resize', measureLayout)
+
   const total = honeyCells.value.reduce((acc, row) => acc + row.length, 0)
   const delays = Array.from({ length: total }, (_, i) => HEX_BASE_DELAY + i * 160)
   for (let i = delays.length - 1; i > 0; i--) {
@@ -84,14 +132,29 @@ onMounted(() => {
   }
   hexDelays.value = delays
 })
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measureLayout)
+})
 
 const hexStyle = (i: number) => ({
   '--hex-delay': `${hexDelays.value[i] ?? HEX_BASE_DELAY + i * 120}ms`,
 })
 
-/* Диагональная укладка: каждый ряд на пол-ячейки правее предыдущего */
+/* Ширина кластера в сотах (--svc-span) и сот в полном ряду (--svc-cols):
+   из них телефонная раскладка в стилях считает размер соты и боковые поля */
+const honeyStyle = computed(() => {
+  const { perRow, stair } = layout.value
+  return {
+    '--svc-cols': perRow,
+    '--svc-span': stair || perRow >= 3 ? perRow : perRow + 0.5,
+  }
+})
+
+/* Сдвиг ряда в ячейках: «лестница» копит по пол-соты (0 / ½ / 1),
+   на телефонах чередуется (0 / ½) */
+const rowShift = (ri: number) => (layout.value.stair ? ri : ri % 2) / 2
 const rowStyle = (ri: number) => ({
-  '--row-shift': `calc((var(--hx) + var(--hexgap)) * ${ri} / 2)`,
+  '--row-shift': `calc((var(--hx) + var(--hexgap)) * ${rowShift(ri)})`,
 })
 
 function imageUrl(media: { url?: string | null } | null | undefined): string | null {
@@ -133,8 +196,9 @@ function imageUrl(media: { url?: string | null } | null | undefined): string | n
         <h2 class="sec-title">{{ title || 'Чем мы можем помочь' }}</h2>
       </div>
 
-      <!-- Справа: 10 сот «лестницей», весь контент — в них -->
-      <div class="svc-honey" data-reveal="fade">
+      <!-- Справа: 10 сот «лестницей», весь контент — в них. На телефоне
+           ряды перестраивает скрипт (2 в ряду либо 3/2/3/2), кластер по центру -->
+      <div class="svc-honey" data-reveal="fade" :style="honeyStyle">
         <div
           v-for="(row, ri) in honeyCells"
           :key="ri"
@@ -150,13 +214,19 @@ function imageUrl(media: { url?: string | null } | null | undefined): string | n
             :class="{ 'svc-hex--plain': !imageUrl(services[cell.svcIdx]!.cardImage) }"
             :style="hexStyle(cell.i)"
           >
-            <!-- Фото услуги, клип по форме соты; градиент — под текст -->
+            <!-- Фото услуги, клип по форме соты; градиент — под текст.
+                 sizes — ширина соты по диапазонам экрана (префиксы — ключи
+                 image.screens). Nuxt Image строит варианты srcset как
+                 «значение на ширине ключа × 1 и × 2», поэтому значения
+                 подобраны вместе: xs — телефон (сота ~37vw); lg — 18vw, а не
+                 прежние 14vw: блок увеличен ×1.3, при 14vw крупной соте
+                 не хватало самого широкого варианта -->
             <span class="svc-hex-media" aria-hidden="true">
               <NuxtImg
                 v-if="imageUrl(services[cell.svcIdx]!.cardImage)"
                 :src="imageUrl(services[cell.svcIdx]!.cardImage)!"
                 :alt="services[cell.svcIdx]!.cardImage?.alt || services[cell.svcIdx]!.title"
-                sizes="sm:30vw lg:14vw"
+                sizes="xs:37vw sm:30vw md:20vw lg:18vw"
                 format="webp,avif"
                 class="svc-hex-img"
                 loading="lazy"
@@ -460,9 +530,7 @@ a.svc-hex:hover .svc-hex-img {
   }
 }
 
-/* ---------- мобильный: соты по центру, крупнее ----------
-   Верхний ряд — 4 соты: 28vw × 4 не помещаются в контейнер
-   намеренно — крайние соты обрезаются краями экрана */
+/* ---------- планшет (768–1023px): та же «лестница» 4/3/3, кластер по центру ---------- */
 @media (max-width: 1023px) {
   .svc-honey {
     margin-inline: auto;
@@ -474,18 +542,91 @@ a.svc-hex:hover .svc-hex-img {
   }
 }
 
-/* На очень узких экранах tagline не помещается в маленькую соту */
-@media (max-width: 479px) {
-  .svc-hex-tagline {
-    display: none;
+/* ---------- телефон (до 768px): крупные соты, целиком внутри экрана ----------
+   Ряды строит скрипт: до 480px — по 2 соты в ряду (5 рядов), 480–767px —
+   3/2/3/2. Размер соты считается от ширины контента: --svc-span — ширина
+   кластера в сотах с учётом сдвига рядов, поэтому кластер всегда точно
+   вписан по ширине, ничего не обрезается краями экрана.
+   Высота секции здесь не фиксирована: крупным сотам нужно больше места,
+   чем есть в экране телефона, — блок растёт вместе с ними */
+@media (max-width: 767px) {
+  .svc-full {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  /* Контейнер запроса: 100cqw = ширина контента .container-app */
+  .svc-inner {
+    container-type: inline-size;
+  }
+
+  .svc-honey {
+    /* без поддержки cqw — оценка по vw (замена ниже, в @supports) */
+    --hx: min(
+      calc(
+        (
+            100vw - 2 * var(--container-pad) -
+              (var(--svc-span) - 1) * var(--hexgap)
+          ) / var(--svc-span)
+      ),
+      11.25rem
+    );
+    /* Ровные ряды со сдвигом выходят на пол-соты правее полного ряда:
+       поле справа включает этот вынос в блок кластера, так что margin auto
+       центрирует именно видимый кластер */
+    padding-inline-end: calc(
+      (var(--svc-span) - var(--svc-cols)) * (var(--hx) + var(--hexgap))
+    );
   }
 
   .svc-hex-body {
-    padding: 22% 5%;
+    padding: 22% 7%;
+  }
+
+  /* Типографика масштабируется от размера соты */
+  .svc-hex-tagline {
+    font-size: clamp(0.5rem, calc(var(--hx) * 0.064), 0.75rem);
   }
 
   .svc-hex-title {
-    font-size: 0.55rem;
+    font-size: clamp(0.6875rem, calc(var(--hx) * 0.095), 1.125rem);
+  }
+}
+
+/* Точный размер соты — от контейнера (cqw). Объявление внутри @supports:
+   в браузерах без cqw оно не попадёт в каскад и останется расчёт по vw */
+@media (max-width: 767px) {
+  @supports (width: 1cqw) {
+    .svc-honey {
+      --hx: min(
+        calc(
+          (100cqw - (var(--svc-span) - 1) * var(--hexgap)) / var(--svc-span)
+        ),
+        11.25rem
+      );
+    }
+  }
+}
+
+/* Телефон горизонтально и другое низкое окно до 1024px шириной: «лестница»
+   4/3/3 по высоте не помещается и обрезалась бы — секция, как на телефоне,
+   растёт, все соты доступны. Порог — высота, при которой «лестница» ещё
+   помещается под заголовком (планшет 1024×768 — помещается) */
+@media (max-width: 1023px) and (max-height: 699px) {
+  .svc-full {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+}
+
+/* На самых узких экранах длинные tagline не помещаются в соту */
+@media (max-width: 339px) {
+  .svc-hex-tagline {
+    display: none;
   }
 }
 </style>
