@@ -29,6 +29,17 @@ const CHAPTER_BLOCKS = new Set([
   'testimonials',
 ])
 
+// Блоки, которые сами оставляют зону под sticky-шапку в собственном
+// padding-top (закреплённые сцены и форма заявки). При хеш-навигации их
+// не нужно дополнительно опускать — иначе блок встаёт на scroll-mt ниже
+// верха экрана, и его низ уходит за экран
+const HEADER_PADDED_BLOCKS = new Set([
+  'services-grid',
+  'portfolio-grid',
+  'process-steps',
+  'contact-form',
+])
+
 /** Номер главы для конкретной секции — по порядку следования на странице */
 function chapterNum(s: PageSection): number | undefined {
   if (!CHAPTER_BLOCKS.has(s.blockType)) return undefined
@@ -39,6 +50,20 @@ function chapterNum(s: PageSection): number | undefined {
     if (x.blockType === s.blockType && x.id === s.id) return n
   }
   return undefined
+}
+
+/** Фото у формы заявки — первый проект ручного выбора «Наших работ»:
+ *  редактор управляет им из блока портфолио, отдельного поля у формы нет.
+ *  Без витрины на странице (или если проект не входит в featured-выборку)
+ *  форма берёт первый featured-проект */
+function leadProject(s: PageSection): number | undefined {
+  if (s.blockType !== 'contact-form') return undefined
+  const portfolio = props.sections.find((x) => x.blockType === 'portfolio-grid')
+  const first = Array.isArray(portfolio?.projects) ? portfolio.projects[0] : undefined
+  if (typeof first === 'number') return first
+  return first && typeof first === 'object' && typeof first.id === 'number'
+    ? first.id
+    : undefined
 }
 
 // Резолвим компоненты один раз (Nuxt auto-import)
@@ -70,17 +95,19 @@ const isDev = import.meta.dev
 
 <template>
   <!-- Каждому блоку — якорь по blockType (#portfolio-grid, #contact-form, …);
-       scroll-mt компенсирует sticky-шапку при хеш-навигации -->
+       scroll-mt компенсирует sticky-шапку при хеш-навигации. Блокам с
+       собственной зоной под шапкой он не нужен (см. HEADER_PADDED_BLOCKS) -->
   <div
     v-for="(section, i) in sections"
     :id="section.blockType"
     :key="section.id ?? `${section.blockType}-${i}`"
-    class="scroll-mt-24"
+    :class="HEADER_PADDED_BLOCKS.has(section.blockType) ? 'scroll-mt-0' : 'scroll-mt-24'"
   >
     <component
       :is="blockMap[section.blockType]"
       v-bind="section"
       :num="chapterNum(section)"
+      :lead-project="leadProject(section)"
     />
     <!-- Dev-предупреждение для неизвестного блока -->
     <div
