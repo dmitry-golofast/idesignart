@@ -53,7 +53,7 @@ if (props.source) form.source = props.source
 /* ---------- продающая копирайт-подписи ----------
    У блока в CMS есть только eyebrow, title и description — остальное
    живёт здесь. Формулировки — те, что сайт уже даёт о работе студии */
-const AVAILABILITY = 'Свободны для новых проектов'
+const AVAILABILITY = 'Мы на связи прямо сейчас'
 const CTA_LABEL = 'Записаться на консультацию'
 const MICRO_COPY = 'Бесплатно · Без обязательств · Ответим в течение рабочего дня'
 const offerPoints = [
@@ -166,7 +166,7 @@ async function onSubmit() {
           <div class="cf-offer-body">
             <h2 class="cf-title">{{ title || 'Расскажите о вашем проекте' }}</h2>
             <p class="cf-desc">
-              {{ description || 'Ответим в течение рабочего дня. Консультация бесплатная и ни к чему не обязывает.' }}
+              {{ description || '' }}
             </p>
             <ul class="cf-points">
               <li v-for="point in offerPoints" :key="point" class="cf-point">
@@ -203,12 +203,11 @@ async function onSubmit() {
                 <span class="cf-status-dot" aria-hidden="true" />
                 {{ AVAILABILITY }}
               </p>
-              <h3 class="cf-card-title">Оставьте контакты — обсудим проект</h3>
 
               <div class="cf-form-fields">
                 <!-- Имя -->
                 <div class="cf-field">
-                  <label class="cf-label" for="lead-name">Имя *</label>
+                  <label class="cf-label" for="lead-name">Имя*</label>
                   <input
                     id="lead-name"
                     v-model="form.name"
@@ -226,7 +225,7 @@ async function onSubmit() {
                 <!-- Контакты: телефон + email (достаточно одного) -->
                 <div class="cf-row">
                   <div class="cf-field">
-                    <label class="cf-label" for="lead-phone">Телефон</label>
+                    <label class="cf-label" for="lead-phone">Телефон*</label>
                     <input
                       id="lead-phone"
                       v-model="form.phone"
@@ -285,7 +284,7 @@ async function onSubmit() {
 
                 <!-- Сообщение -->
                 <div class="cf-field">
-                  <label class="cf-label" for="lead-message">О проекте *</label>
+                  <label class="cf-label" for="lead-message">О проекте*</label>
                   <textarea
                     id="lead-message"
                     v-model="form.message"
