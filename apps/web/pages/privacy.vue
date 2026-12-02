@@ -12,9 +12,8 @@ const year = new Date().getFullYear()
 
 <template>
   <div>
-    <section class="bg-surface pt-32">
+    <section class="bg-surface">
       <div class="container-app pb-8">
-        <p class="eyebrow">Документ</p>
         <h1 class="mt-3 font-display text-h1">Политика конфиденциальности</h1>
         <p class="mt-2 text-sm text-ink-subtle">Последнее обновление: {{ year }}</p>
       </div>
