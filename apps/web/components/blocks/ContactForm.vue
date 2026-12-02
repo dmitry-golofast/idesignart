@@ -164,7 +164,6 @@ async function onSubmit() {
           </div>
 
           <div class="cf-offer-body">
-            <p class="cf-eyebrow">{{ eyebrow || 'Связаться' }}</p>
             <h2 class="cf-title">{{ title || 'Расскажите о вашем проекте' }}</h2>
             <p class="cf-desc">
               {{ description || 'Ответим в течение рабочего дня. Консультация бесплатная и ни к чему не обязывает.' }}
