@@ -79,7 +79,7 @@ const telegramUrl = computed(() =>
         <!-- Бренд + описание + соцсети -->
         <div>
           <div class="font-display text-2xl font-extrabold tracking-tight">{{ brand }}</div>
-          <p class="mt-3 max-w-xs text-sm leading-relaxed text-[#f6f1e7]/60">
+          <p class="mt-3 max-w-xs text-base leading-relaxed text-[#f6f1e7]/60">
             {{ tagline }}
           </p>
           <ul v-if="whatsappUrl || telegramUrl" class="mt-8 space-y-2.5">
@@ -132,7 +132,7 @@ const telegramUrl = computed(() =>
           >
             {{ contacts.email }}
           </a>
-          <ul class="mt-5 space-y-2.5 text-sm text-[#f6f1e7]/60">
+          <ul class="mt-5 space-y-2.5 text-base text-[#f6f1e7]/60">
             <li v-if="contacts.phone">
               <a :href="`tel:${contacts.phone}`" class="ft-link text-[#f6f1e7]/60!">{{ contacts.phone }}</a>
             </li>
@@ -144,7 +144,7 @@ const telegramUrl = computed(() =>
       </div>
 
       <!-- Нижняя строка -->
-      <div class="mt-16 flex flex-col items-start justify-between gap-5 border-t border-[#f6f1e7]/12 pt-6 text-xs text-[#f6f1e7]/45 sm:flex-row sm:items-center">
+      <div class="mt-16 flex flex-col items-start justify-between gap-5 border-t border-[#f6f1e7]/12 pt-6 text-sm text-[#f6f1e7]/45 sm:flex-row sm:items-center">
         <p>© {{ year }} {{ brand }}. Все права защищены.</p>
         <NuxtLink to="/privacy" class="transition-colors hover:text-[#f6f1e7]">
           Политика конфиденциальности
@@ -159,7 +159,7 @@ const telegramUrl = computed(() =>
 /* Caps-заголовки колонок — muted, как у ayocin (INSIDER CIRCLE / CONTACT / …) */
 .ft-col-title {
   margin-bottom: 1.25rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px */
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -167,7 +167,7 @@ const telegramUrl = computed(() =>
 }
 
 .ft-link {
-  font-size: 0.9375rem;
+  font-size: 1.0625rem; /* 17px — как пункты меню в шапке */
   color: rgba(246, 241, 231, 0.72);
   text-decoration: none;
   transition: color var(--duration-base) var(--ease-premium);

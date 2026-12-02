@@ -285,7 +285,7 @@ const hasIcon = computed(
 
 .hd-link {
   position: relative;
-  font-size: 0.9375rem; /* 15px */
+  font-size: 1.0625rem; /* 17px */
   color: var(--color-ink-muted);
   text-decoration: none;
   transition: color var(--duration-base) var(--ease-premium);
@@ -330,7 +330,7 @@ const hasIcon = computed(
 
 .hd-phone {
   display: none;
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.9375rem; /* 15px */
   color: var(--color-ink-muted);
   text-decoration: none;
   transition: color var(--duration-base) var(--ease-premium);
@@ -440,6 +440,9 @@ const hasIcon = computed(
 @media (min-width: 1024px) {
   .hd-nav {
     display: flex;
+    /* На lg пункты по 17px занимают почти всю строку шапки: на 1024px со стандартными
+       2rem между ними запас нулевой. Здесь промежутки уже, до xl */
+    gap: 1.5rem;
   }
 
   .hd-phone {
@@ -448,6 +451,12 @@ const hasIcon = computed(
 
   .hd-burger {
     display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .hd-nav {
+    gap: 2rem;
   }
 }
 
@@ -473,7 +482,7 @@ const hasIcon = computed(
   width: 100%;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  font-size: 1rem;
+  font-size: 1.125rem; /* 18px */
   color: var(--color-ink-muted);
   text-decoration: none;
   transition: background-color var(--duration-base) var(--ease-premium), color var(--duration-base) var(--ease-premium);
