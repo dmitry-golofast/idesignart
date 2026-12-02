@@ -291,31 +291,31 @@ onBeforeUnmount(() => {
 
         <!-- Панель описания: keyed-ключ перезапускает каскад появления -->
         <div :key="current.id" class="panel">
-            <p class="panel-idx panel-item" style="--pi: 0" aria-hidden="true">
-              {{ pad(active + 1) }} <span>/</span> {{ pad(total) }}
+          <p class="panel-idx panel-item" style="--pi: 0" aria-hidden="true">
+            {{ pad(active + 1) }} <span>/</span> {{ pad(total) }}
+          </p>
+
+          <div class="panel-main" aria-live="polite">
+            <p v-if="badge" class="panel-badge panel-item" style="--pi: 1">{{ badge }}</p>
+            <h3 class="panel-title panel-item" style="--pi: 2">{{ current.title }}</h3>
+            <p v-if="metaLine" class="panel-meta panel-item" style="--pi: 3">{{ metaLine }}</p>
+            <p v-if="current.excerpt" class="panel-desc panel-item" style="--pi: 4">
+              {{ current.excerpt }}
             </p>
 
-            <div class="panel-main" aria-live="polite">
-              <p v-if="badge" class="panel-badge panel-item" style="--pi: 1">{{ badge }}</p>
-              <h3 class="panel-title panel-item" style="--pi: 2">{{ current.title }}</h3>
-              <p v-if="metaLine" class="panel-meta panel-item" style="--pi: 3">{{ metaLine }}</p>
-              <p v-if="current.excerpt" class="panel-desc panel-item" style="--pi: 4">
-                {{ current.excerpt }}
-              </p>
-
-              <NuxtLink
-                :to="`/portfolio/${current.slug}`"
-                class="panel-link panel-item"
-                style="--pi: 5"
-                :aria-label="`Открыть проект ${current.title}`"
-              >
-                <span class="panel-link-orb" aria-hidden="true">
-                  <UIcon name="i-lucide-arrow-right" class="h-4.5 w-4.5" />
-                </span>
-                <span class="panel-link-label">Смотреть проект</span>
-              </NuxtLink>
-            </div>
+            <NuxtLink
+              :to="`/portfolio/${current.slug}`"
+              class="panel-link panel-item"
+              style="--pi: 5"
+              :aria-label="`Открыть проект ${current.title}`"
+            >
+              <span class="panel-link-orb" aria-hidden="true">
+                <UIcon name="i-lucide-arrow-right" class="h-4.5 w-4.5" />
+              </span>
+              <span class="panel-link-label">Смотреть проект</span>
+            </NuxtLink>
           </div>
+        </div>
       </div>
     </div>
 
@@ -326,7 +326,12 @@ onBeforeUnmount(() => {
 
     <!-- Управление: на десктопе миниатюры + стрелки, на мобильном — точки
          по центру (= числу проектов), стрелки слева и справа от них -->
-    <div v-if="total > 1" class="controls" data-reveal="fade" style="--reveal-delay: 150ms">
+    <div
+      v-if="total > 1"
+      class="controls"
+      data-reveal="fade"
+      style="--reveal-delay: 150ms"
+    >
       <div class="thumbs" role="group" aria-label="Миниатюры проектов">
         <button
           v-for="(p, i) in displayProjects"
@@ -364,10 +369,20 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="nav">
-        <button type="button" class="nav-btn" aria-label="Предыдущий проект" @click="prev">
+        <button
+          type="button"
+          class="nav-btn"
+          aria-label="Предыдущий проект"
+          @click="prev"
+        >
           <UIcon name="i-lucide-chevron-left" class="h-5 w-5" />
         </button>
-        <button type="button" class="nav-btn" aria-label="Следующий проект" @click="next">
+        <button
+          type="button"
+          class="nav-btn"
+          aria-label="Следующий проект"
+          @click="next"
+        >
           <UIcon name="i-lucide-chevron-right" class="h-5 w-5" />
         </button>
       </div>

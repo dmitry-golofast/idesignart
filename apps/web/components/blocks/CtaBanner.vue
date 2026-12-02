@@ -7,7 +7,7 @@
 const props = defineProps<{
   title?: string
   description?: string
-  primaryCta?: { label?: string; href?: string }
+  primaryCta?: { label?: string, href?: string }
   variant?: 'dark' | 'accent'
 }>()
 
@@ -19,10 +19,10 @@ const isAccent = computed(() => props?.variant === 'accent')
   <section class="section section-full">
     <div class="container-app">
       <div
-        class="rounded-[var(--radius-xl)] bg-[var(--color-espresso)] px-8 py-14 text-[#f6f1e7] sm:px-12 lg:px-20 lg:py-24"
+        class="rounded-xl bg-espresso px-8 py-14 text-[#f6f1e7] sm:px-12 lg:px-20 lg:py-24"
         data-reveal
       >
-        <span v-if="isAccent" class="chip-outline !border-[#e0b73f] !text-[#e0b73f]" data-reveal="fade">
+        <span v-if="isAccent" class="chip-outline border-[#e0b73f]! text-[#e0b73f]!" data-reveal="fade">
           Свободны для новых проектов
         </span>
 
@@ -48,7 +48,14 @@ const isAccent = computed(() => props?.variant === 'accent')
           <NuxtLink :to="primaryCta.href" class="btn-pill btn-pill-light mt-10">
             {{ primaryCta.label || 'Оставить заявку' }}
             <span class="btn-pill-orb" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <path d="M7 17 17 7" />
                 <path d="M8 7h9v9" />
               </svg>

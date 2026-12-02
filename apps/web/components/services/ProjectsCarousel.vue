@@ -18,7 +18,7 @@ defineProps<{
 </script>
 
 <template>
-  <section class="section border-t border-[var(--color-line)]">
+  <section class="section border-t border-line">
     <div class="container-app">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h2 class="text-[1.75rem] leading-[1.1] lg:text-[2.5rem]">
@@ -49,7 +49,7 @@ defineProps<{
             :project="item"
             :cover="populated(item.coverImage)"
             sizes="sm:50vw lg:40vw xl:33vw 100vw"
-            class="h-[280px] sm:h-[300px]"
+            class="h-70 sm:h-75"
           />
         </UCarousel>
       </div>

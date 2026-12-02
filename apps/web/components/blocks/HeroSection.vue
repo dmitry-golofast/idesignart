@@ -27,7 +27,7 @@ interface HeroMediaData {
 
 interface HeroData {
   eyebrow?: string | null
-  titleLines?: { text?: string; id?: string }[] | null
+  titleLines?: { text?: string, id?: string }[] | null
   description?: string | null
   cta?: HeroCtaData | null
   image?: HeroMediaData | number | null
@@ -46,7 +46,7 @@ interface HeroData {
 /** Нормализованные поля hero: без null/undefined — шаблон работает с чистыми типами */
 interface HeroViewData {
   eyebrow: string
-  titleLines: { text: string; id?: string }[]
+  titleLines: { text: string, id?: string }[]
   description: string
   imageAlt: string
   mobileImageAlt: string
@@ -82,7 +82,7 @@ const hero = computed<HeroViewData>(() => {
   return {
     eyebrow: str(h.eyebrow, 'ЦИФРОВОЙ ДИЗАЙН ИНТЕРЬЕРОВ'),
     titleLines: (h.titleLines ?? []).filter(
-      (l): l is { text: string; id?: string } => typeof l?.text === 'string' && l.text.length > 0,
+      (l): l is { text: string, id?: string } => typeof l?.text === 'string' && l.text.length > 0,
     ),
     description: str(h.description, 'Превращаем пустые комнаты в выразительные интерьеры для продажи недвижимости.'),
     imageAlt: str(h.imageAlt, 'Светлая гостиная с панорамными окнами'),
@@ -99,7 +99,7 @@ const hero = computed<HeroViewData>(() => {
   }
 })
 
-const cta = computed<{ enabled: boolean; label: string; href: string; newTab: boolean; variant: string; icon: string }>(() => {
+const cta = computed<{ enabled: boolean, label: string, href: string, newTab: boolean, variant: string, icon: string }>(() => {
   const c = props.hero?.cta ?? {}
   return {
     enabled: bool(c.enabled, true),
@@ -216,7 +216,12 @@ const ctaOrbIcon = computed(() => {
       <!-- Низ: описание + CTA слева, caption справа -->
       <div class="hero-foot">
         <div class="hero-foot-main">
-          <p v-if="hero.description" class="hero-description" data-reveal style="--reveal-delay: 420ms">
+          <p
+            v-if="hero.description"
+            class="hero-description"
+            data-reveal
+            style="--reveal-delay: 420ms"
+          >
             {{ hero.description }}
           </p>
 

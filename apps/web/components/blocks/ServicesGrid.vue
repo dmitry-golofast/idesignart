@@ -54,7 +54,7 @@ const secNum = computed(() => String(props.num ?? 1).padStart(2, '0'))
 const { data } = useServices({ featuredOnly: !props.services?.length })
 const services = computed(() =>
   (props.services?.length ? props.services : (data.value?.docs || []))
-    .map((s) => ({ ...s, cardImage: populated(s.cardImage) })),
+    .map(s => ({ ...s, cardImage: populated(s.cardImage) })),
 )
 
 /* ---------- раскладка сот: ряды зависят от ширины экрана ---------- */
@@ -98,7 +98,7 @@ const honeyCells = computed(() => {
   /* «Лестница» — три ряда (секция жёстко вписана в экран, лишние соты
      обрезались бы), телефонная раскладка — до шести */
   const maxRows = stair ? 3 : 6
-  const rows: { svcIdx: number; i: number }[][] = []
+  const rows: { svcIdx: number, i: number }[][] = []
   let start = 0
   let k = 0 // плоский индекс ячейки — для каскадных задержек
   for (let ri = 0; ri < maxRows && start < services.value.length; ri++) {
@@ -235,7 +235,12 @@ function imageUrl(media: { url?: string | null } | null | undefined): string | n
             </span>
 
             <!-- Рамка соты: референс gex.svg (448×512, stroke #696852, 3px) -->
-            <svg class="svc-hex-frame" viewBox="0 0 448 512" aria-hidden="true" focusable="false">
+            <svg
+              class="svc-hex-frame"
+              viewBox="0 0 448 512"
+              aria-hidden="true"
+              focusable="false"
+            >
               <polygon
                 points="224,8 438.7743,132 438.7743,380 224,504 9.2257,380 9.2257,132"
                 vector-effect="non-scaling-stroke"

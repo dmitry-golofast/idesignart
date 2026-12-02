@@ -35,8 +35,8 @@ interface HeaderData {
 }
 
 interface SettingsData {
-  brand?: { name?: string | null; tagline?: string | null }
-  contacts?: { phone?: string | null; whatsapp?: string | null; telegram?: string | null }
+  brand?: { name?: string | null, tagline?: string | null }
+  contacts?: { phone?: string | null, whatsapp?: string | null, telegram?: string | null }
 }
 
 const props = defineProps<{ settings?: SettingsData }>()
@@ -51,7 +51,9 @@ const route = useRoute()
 const config = useRuntimeConfig()
 
 // Закрытие меню при клике на ссылку и по Escape
-watch(() => route.fullPath, () => { open.value = false })
+watch(() => route.fullPath, () => {
+  open.value = false
+})
 if (import.meta.client) {
   watch(open, (value) => {
     if (!value) return
@@ -78,7 +80,7 @@ const DEFAULT_NAV: NavItemData[] = [
 
 const nav = computed<NavItemData[]>(() => {
   const items = (hd.value.navigation ?? []).filter(
-    (item) => Boolean(item?.label && item?.href),
+    item => Boolean(item?.label && item?.href),
   ) as NavItemData[]
   return items.length > 0 ? items : DEFAULT_NAV
 })
@@ -202,9 +204,9 @@ const hasIcon = computed(
 
     <!-- Мобильное меню: те же пункты из CMS -->
     <Transition
-      enter-active-class="transition duration-[var(--duration-base)] ease-[var(--ease-premium)]"
+      enter-active-class="transition duration-(--duration-base) ease-premium"
       enter-from-class="opacity-0 -translate-y-2"
-      leave-active-class="transition duration-[var(--duration-fast)] ease-[var(--ease-premium)]"
+      leave-active-class="transition duration-(--duration-fast) ease-premium"
       leave-to-class="opacity-0 -translate-y-2"
     >
       <nav v-if="open" class="hd-mobile" aria-label="Мобильная навигация">
@@ -220,7 +222,13 @@ const hasIcon = computed(
             {{ item.label }}
           </NuxtLink>
           <a v-if="phoneHref" :href="phoneHref" class="hd-mobile-link">{{ phoneText }}</a>
-          <a v-if="cta.enabled" :href="cta.href" :class="ctaClass" class="hd-cta--mobile" v-bind="ctaAttrs">
+          <a
+            v-if="cta.enabled"
+            :href="cta.href"
+            :class="ctaClass"
+            class="hd-cta--mobile"
+            v-bind="ctaAttrs"
+          >
             <span>{{ cta.label }}</span>
             <span v-if="hasIcon" class="hd-cta-orb" aria-hidden="true">↗</span>
           </a>

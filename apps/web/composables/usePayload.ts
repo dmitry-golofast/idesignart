@@ -53,7 +53,7 @@ export function usePayload<T>(
  * из SSR-payload (без повторного запроса), а при последующих клиентских
  * заходах на страницу кеш игнорируем — состав/теги постов всегда свежие.
  */
-export function freshOnVisit(key: string, nuxtApp: { isHydrating: boolean; payload: { data: Record<string, unknown> } }) {
+export function freshOnVisit(key: string, nuxtApp: { isHydrating: boolean, payload: { data: Record<string, unknown> } }) {
   return nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
 }
 

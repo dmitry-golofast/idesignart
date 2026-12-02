@@ -1,7 +1,7 @@
-import type { Post } from '#shared/types/payload'
 import type { PostsResponse } from '../shared/payload-helpers'
-import { freshOnVisit, usePayload } from './usePayload'
 import { populated } from '../utils/payload'
+import { freshOnVisit, usePayload } from './usePayload'
+import type { Post } from '#shared/types/payload'
 
 /**
  * Список статей блога с пагинацией.
@@ -41,7 +41,7 @@ export function usePosts(
  * Одна статья по slug.
  */
 export function usePost(slug: string) {
-  return usePayload<{ docs: Post[]; totalDocs: number }>('posts', {
+  return usePayload<{ docs: Post[], totalDocs: number }>('posts', {
     where: payloadWhere({
       slug: { equals: slug },
       _status: { equals: 'published' },

@@ -20,14 +20,14 @@ const author = computed(() => populated(post.value.author))
 // Категории те же, что у проектов; в шапке показываем первую
 const categories = computed(() =>
   (post.value.categories ?? [])
-    .map((c) => populated(c))
+    .map(c => populated(c))
     .filter((c): c is NonNullable<typeof c> => Boolean(c)),
 )
 
 // Теги статьи (hasMany-связь с отдельной коллекцией tags) → объекты
 const tags = computed(() =>
   (post.value.tags ?? [])
-    .map((t) => populated(t))
+    .map(t => populated(t))
     .filter((t): t is NonNullable<typeof t> => Boolean(t)),
 )
 
@@ -59,14 +59,14 @@ function formatDate(date?: string) {
 const articleJsonLd = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: post.value.title,
-  description: post.value.excerpt,
-  image: coverImage.value?.url ? imgUrl(coverImage.value.url) : undefined,
-  datePublished: post.value.publishedAt,
-  dateModified: post.value.updatedAt,
-  author: { '@type': 'Person', name: author.value?.name || 'idesignart' },
-  publisher: { '@type': 'Organization', name: 'idesignart' },
-  keywords: tags.value.map((t) => t.title).join(', ') || undefined,
+  'headline': post.value.title,
+  'description': post.value.excerpt,
+  'image': coverImage.value?.url ? imgUrl(coverImage.value.url) : undefined,
+  'datePublished': post.value.publishedAt,
+  'dateModified': post.value.updatedAt,
+  'author': { '@type': 'Person', 'name': author.value?.name || 'idesignart' },
+  'publisher': { '@type': 'Organization', 'name': 'idesignart' },
+  'keywords': tags.value.map(t => t.title).join(', ') || undefined,
 }))
 
 // JSON-LD отдаём через <head> — разметка попадает и в серверный HTML.
@@ -97,7 +97,7 @@ useHead(() => ({
             <span
               v-for="tag in tags"
               :key="tag.id"
-              class="rounded-[var(--radius-pill)] border border-[var(--color-line)] px-3.5 py-1.5 text-xs text-[var(--color-ink-muted)]"
+              class="rounded-pill border border-line px-3.5 py-1.5 text-xs text-ink-muted"
             >
               {{ tag.title }}
             </span>
@@ -124,10 +124,10 @@ useHead(() => ({
           <RichTextRenderer :content="post.content" />
 
           <!-- Автор -->
-          <div v-if="author" class="mt-12 flex items-center gap-4 border-t border-[var(--color-line)] pt-8">
+          <div v-if="author" class="mt-12 flex items-center gap-4 border-t border-line pt-8">
             <div>
-              <p class="font-medium text-[var(--color-ink)]">{{ author.name }}</p>
-              <p class="text-sm text-[var(--color-ink-subtle)]">Автор</p>
+              <p class="font-medium text-(--color-ink)">{{ author.name }}</p>
+              <p class="text-sm text-ink-subtle">Автор</p>
             </div>
           </div>
         </div>
@@ -135,11 +135,11 @@ useHead(() => ({
     </section>
 
     <!-- CTA -->
-    <section class="section bg-[var(--color-surface-alt)]">
+    <section class="section bg-surface-alt">
       <div class="container-app">
         <div class="max-w-2xl">
           <h2 class="section-title">Понравилась статья?</h2>
-          <p class="mt-4 text-[var(--color-ink-muted)]">
+          <p class="mt-4 text-ink-muted">
             Подпишитесь на новые материалы или обсудите свой проект с нами.
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
@@ -147,7 +147,14 @@ useHead(() => ({
               Обсудить проект
               <UIcon name="i-lucide-arrow-right" class="h-4 w-4" aria-hidden="true" />
             </NuxtLink>
-            <UButton to="/blog" color="neutral" variant="outline" size="lg">Все статьи</UButton>
+            <UButton
+              to="/blog"
+              color="neutral"
+              variant="outline"
+              size="lg"
+            >
+              Все статьи
+            </UButton>
           </div>
         </div>
       </div>

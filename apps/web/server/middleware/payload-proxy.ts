@@ -29,7 +29,7 @@ const PAYLOAD_PREFIXES = [
 const LOCAL_PREFIXES = ['/api/__sitemap__', '/api/_nuxt_icon']
 
 function hasPrefix(path: string, prefixes: string[]) {
-  return prefixes.some((p) => path === p || path.startsWith(`${p}/`))
+  return prefixes.some(p => path === p || path.startsWith(`${p}/`))
 }
 
 // Обрыв соединения клиентом или upstream (закрытие вкладки, отмена навигации,
@@ -37,16 +37,16 @@ function hasPrefix(path: string, prefixes: string[]) {
 // ошибку нужно поглотить. Фильтр широкий нарочно: undici при abort клиента
 // кидает DOMException AbortError без code, h3 — «socket hang up» без code.
 function isConnectionAbort(err: unknown) {
-  const e = err as { code?: string; name?: string; message?: string } | null
+  const e = err as { code?: string, name?: string, message?: string } | null
   return (
-    e?.code === 'ECONNRESET' ||
-    e?.code === 'ECONNABORTED' ||
-    e?.code === 'EPIPE' ||
-    e?.code === 'ERR_STREAM_PREMATURE_CLOSE' ||
-    e?.name === 'AbortError' ||
-    e?.name === 'TimeoutError' ||
-    (typeof e?.message === 'string' &&
-      /abort|premature|socket hang up|ECONN/i.test(e.message))
+    e?.code === 'ECONNRESET'
+    || e?.code === 'ECONNABORTED'
+    || e?.code === 'EPIPE'
+    || e?.code === 'ERR_STREAM_PREMATURE_CLOSE'
+    || e?.name === 'AbortError'
+    || e?.name === 'TimeoutError'
+    || (typeof e?.message === 'string'
+      && /abort|premature|socket hang up|ECONN/i.test(e.message))
   )
 }
 

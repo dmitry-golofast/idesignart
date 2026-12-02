@@ -13,7 +13,7 @@ useSeo({
 
 const { data: homeData } = await usePage('home')
 const servicesBlock = computed(() =>
-  (homeData.value?.docs?.[0]?.sections ?? []).find((s) => s.blockType === 'services-grid'),
+  (homeData.value?.docs?.[0]?.sections ?? []).find(s => s.blockType === 'services-grid'),
 )
 </script>
 

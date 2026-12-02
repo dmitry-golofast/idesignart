@@ -20,11 +20,11 @@ const telegramUrl = computed(() =>
 
 <template>
   <div>
-    <section class="bg-[var(--color-surface)] pt-32">
+    <section class="bg-surface pt-32">
       <div class="container-app pb-8">
         <p class="eyebrow">Контакты</p>
         <h1 class="page-title mt-3">Свяжитесь с нами</h1>
-        <p class="mt-4 max-w-xl text-lg text-[var(--color-ink-muted)]">
+        <p class="mt-4 max-w-xl text-lg text-ink-muted">
           Выберите удобный способ — ответим в течение рабочего дня.
         </p>
 

@@ -46,7 +46,7 @@ const badge = computed(() => {
   <NuxtLink
     :to="`/portfolio/${project.slug}`"
     :aria-label="`Открыть проект ${project.title}`"
-    class="group relative block overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-surface-alt)]"
+    class="group relative block overflow-hidden rounded-lg bg-surface-alt"
   >
     <!-- Обложка: лёгкий zoom на hover.
          sizes — только префиксный синтаксис nuxt/image (lg:60vw): CSS-строки
@@ -58,19 +58,19 @@ const badge = computed(() => {
       :alt="cover.alt || project.title"
       :sizes="sizes || 'md:50vw 100vw'"
       format="webp,avif"
-      class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-[1.04]"
+      class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-premium group-hover:scale-[1.04]"
     />
 
     <!-- Градиент снизу — всегда, для читаемости на светлых и тёмных фото -->
     <div
-      class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/22 to-transparent transition-opacity duration-300 group-hover:from-black/82"
+      class="absolute inset-0 bg-linear-to-t from-black/72 via-black/22 to-transparent transition-opacity duration-300 group-hover:from-black/82"
       aria-hidden="true"
     />
 
     <!-- Плашка с типом объекта — крем-чип -->
     <span
       v-if="badge"
-      class="absolute top-4 left-4 rounded-[var(--radius-pill)] bg-[#fdfaf3]/92 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-[var(--color-ink)] uppercase backdrop-blur-sm"
+      class="absolute top-4 left-4 rounded-pill bg-surface/92 px-3.5 py-1.5 text-[11px] font-medium tracking-caps text-(--color-ink) uppercase backdrop-blur-sm"
     >
       {{ badge }}
     </span>
@@ -79,7 +79,7 @@ const badge = computed(() => {
     <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
       <div class="min-w-0">
         <h3
-          class="font-bold tracking-[-0.02em] text-white"
+          class="font-bold tracking-tight text-white"
           :class="large ? 'text-2xl sm:text-[30px]' : 'text-lg sm:text-xl'"
         >
           {{ project.title }}

@@ -70,8 +70,8 @@ const facts = computed(() =>
         value: details.value.style ? styleLabels[details.value.style] || details.value.style : '',
       },
       { label: 'Срок', value: details.value.duration || '' },
-    ] as { label: string; value: string }[]
-  ).filter((f) => f.value),
+    ] as { label: string, value: string }[]
+  ).filter(f => f.value),
 )
 </script>
 
@@ -80,7 +80,7 @@ const facts = computed(() =>
     <!-- Hero — как на странице услуги. Цвет задаётся на самом заголовке:
          глобальное правило h1–h4 в main.css (color: var(--color-ink)) не даёт
          унаследовать светлый цвет контейнера -->
-    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-[var(--color-ink)] pt-24">
+    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-(--color-ink) pt-24">
       <NuxtImg
         v-if="coverImage?.url"
         :src="imgUrl(coverImage.url)"
@@ -90,10 +90,10 @@ const facts = computed(() =>
         format="webp,avif"
         preload
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-      <div class="container-app relative z-10 pb-16 text-[var(--color-canvas)]">
-        <h1 class="max-w-3xl font-display text-h1 text-[var(--color-canvas)]">{{ project.title }}</h1>
-        <p v-if="project.excerpt" class="mt-4 max-w-xl text-lg text-[var(--color-canvas)]/80">
+      <div class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
+      <div class="container-app relative z-10 pb-16 text-(--color-canvas)">
+        <h1 class="max-w-3xl font-display text-h1 text-(--color-canvas)">{{ project.title }}</h1>
+        <p v-if="project.excerpt" class="mt-4 max-w-xl text-lg text-(--color-canvas)/80">
           {{ project.excerpt }}
         </p>
       </div>
@@ -104,14 +104,14 @@ const facts = computed(() =>
            за непереносимыми словами (та же защита, что на странице услуги) -->
       <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
         <!-- Основной контент -->
-        <div class="min-w-0 [overflow-wrap:anywhere]">
+        <div class="min-w-0 wrap-anywhere">
           <!-- Задача -->
           <section v-if="project.brief">
             <h2 class="content-heading">Задача</h2>
             <RichTextRenderer
               :content="project.brief"
               text-class="text-lg"
-              class="mt-6 max-w-[46rem] [&_p]:text-[var(--color-ink)]"
+              class="mt-6 max-w-184 [&_p]:text-(--color-ink)"
             />
           </section>
 
@@ -121,7 +121,7 @@ const facts = computed(() =>
             <RichTextRenderer
               :content="project.solution"
               text-class="text-lg"
-              class="mt-6 max-w-[46rem] [&_p]:text-[var(--color-ink)]"
+              class="mt-6 max-w-184 [&_p]:text-(--color-ink)"
             />
           </section>
 
@@ -136,12 +136,12 @@ const facts = computed(() =>
           <!-- Отзыв — карточка, как вопросы FAQ на странице услуги -->
           <section v-if="project.testimonial?.quote" class="mt-14">
             <h2 class="content-heading">Отзыв</h2>
-            <figure class="mt-6 max-w-[46rem] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:p-7">
-              <blockquote class="text-lg leading-[1.6] text-[var(--color-ink)]">
+            <figure class="mt-6 max-w-184 rounded-lg border border-line bg-surface p-6 lg:p-7">
+              <blockquote class="text-lg leading-[1.6] text-(--color-ink)">
                 «{{ project.testimonial.quote }}»
               </blockquote>
-              <figcaption class="mt-4 text-base text-[var(--color-ink-muted)]">
-                <span class="font-semibold text-[var(--color-ink)]">{{ project.testimonial.author }}</span>
+              <figcaption class="mt-4 text-base text-ink-muted">
+                <span class="font-semibold text-(--color-ink)">{{ project.testimonial.author }}</span>
                 <template v-if="project.testimonial.role"> · {{ project.testimonial.role }}</template>
               </figcaption>
             </figure>
@@ -149,17 +149,17 @@ const facts = computed(() =>
         </div>
 
         <!-- Сайдбар: параметры проекта + CTA (у услуги здесь цена) -->
-        <aside class="min-w-0 [overflow-wrap:anywhere] lg:sticky lg:top-28 lg:self-start">
-          <div class="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:p-7">
-            <p class="eyebrow text-[var(--color-ink)]">О проекте</p>
+        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-28 lg:self-start">
+          <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
+            <p class="eyebrow text-(--color-ink)">О проекте</p>
             <dl v-if="facts.length" class="mt-4">
               <div
                 v-for="f in facts"
                 :key="f.label"
-                class="flex items-baseline justify-between gap-6 border-b border-[var(--color-line)] py-3 first:pt-0 last:border-b-0 last:pb-0"
+                class="flex items-baseline justify-between gap-6 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0"
               >
-                <dt class="text-base text-[var(--color-ink-muted)]">{{ f.label }}</dt>
-                <dd class="text-right text-base font-medium text-[var(--color-ink)]">{{ f.value }}</dd>
+                <dt class="text-base text-ink-muted">{{ f.label }}</dt>
+                <dd class="text-right text-base font-medium text-(--color-ink)">{{ f.value }}</dd>
               </div>
             </dl>
             <NuxtLink to="/contacts" class="btn-lime mt-6 w-full">

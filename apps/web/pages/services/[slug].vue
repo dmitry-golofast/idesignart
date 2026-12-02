@@ -26,7 +26,7 @@ const heroImage = computed(() =>
 )
 const relatedProjects = computed(() =>
   (service.value.relatedProjects ?? [])
-    .map((p) => populated(p))
+    .map(p => populated(p))
     .filter((p): p is NonNullable<typeof p> => p !== null),
 )
 
@@ -44,10 +44,10 @@ const faqJsonLd = computed(() => {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: service.value.faqs.map((f) => ({
+    'mainEntity': service.value.faqs.map(f => ({
       '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      'name': f.question,
+      'acceptedAnswer': { '@type': 'Answer', 'text': f.answer },
     })),
   }
 })
@@ -79,10 +79,10 @@ const faqItems = computed(() =>
 // Каждый вопрос — карточка на подложке: с одними линиями снизу (дефолт темы)
 // аккордеон сливался с фоном страницы
 const accordionUi = {
-  item: 'mb-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] px-6 last:mb-0 last:border-b',
-  trigger: 'py-4 text-base font-semibold text-[var(--color-ink)] lg:text-lg',
-  body: 'pb-5 text-base leading-[1.65] text-[var(--color-ink)]',
-  trailingIcon: 'size-5 text-[var(--color-ink)]',
+  item: 'mb-3 rounded-lg border border-line bg-surface px-6 last:mb-0 last:border-b',
+  trigger: 'py-4 text-base font-semibold text-(--color-ink) lg:text-lg',
+  body: 'pb-5 text-base leading-[1.65] text-(--color-ink)',
+  trailingIcon: 'size-5 text-(--color-ink)',
 }
 
 const priceLabel = computed(() =>
@@ -99,7 +99,7 @@ const unitLabel = computed(() => {
 <template>
   <article>
     <!-- Hero -->
-    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-[var(--color-ink)] pt-24">
+    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-(--color-ink) pt-24">
       <NuxtImg
         v-if="heroImg"
         :src="heroImg"
@@ -109,14 +109,14 @@ const unitLabel = computed(() => {
         format="webp,avif"
         preload
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+      <div class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
       <!-- Цвет задаётся на самих заголовках: глобальное правило h1–h4 в main.css
            (color: var(--color-ink)) не даёт унаследовать светлый цвет контейнера -->
-      <div class="container-app relative z-10 pb-16 text-[var(--color-canvas)]">
-        <h1 class="max-w-3xl font-display text-h1 text-[var(--color-canvas)]">
+      <div class="container-app relative z-10 pb-16 text-(--color-canvas)">
+        <h1 class="max-w-3xl font-display text-h1 text-(--color-canvas)">
           {{ service.heroHeadline || service.title }}
         </h1>
-        <p v-if="service.heroSubheadline" class="mt-4 max-w-xl text-lg text-[var(--color-canvas)]/80">
+        <p v-if="service.heroSubheadline" class="mt-4 max-w-xl text-lg text-(--color-canvas)/80">
           {{ service.heroSubheadline }}
         </p>
       </div>
@@ -130,18 +130,18 @@ const unitLabel = computed(() => {
       <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
         <!-- Основной контент. max-w-[46rem] на текстовых блоках — строка около
              80 символов, длиннее читать тяжело -->
-        <div class="min-w-0 [overflow-wrap:anywhere]">
+        <div class="min-w-0 wrap-anywhere">
           <!-- Боли клиента -->
           <section v-if="service.painPoints?.length">
             <h2 class="content-heading">Знакомо?</h2>
             <!-- Список — в карточке, как и пункты «Что входит» -->
-            <ul class="mt-6 max-w-[46rem] space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6">
+            <ul class="mt-6 max-w-184 space-y-4 rounded-lg border border-line bg-surface p-6">
               <li
                 v-for="(pain, i) in service.painPoints"
                 :key="i"
-                class="flex gap-4 text-lg leading-[1.6] text-[var(--color-ink)]"
+                class="flex gap-4 text-lg leading-[1.6] text-(--color-ink)"
               >
-                <UIcon name="i-lucide-alert-circle" class="mt-1 h-5 w-5 shrink-0 text-[var(--color-accent-deep)]" />
+                <UIcon name="i-lucide-alert-circle" class="mt-1 h-5 w-5 shrink-0 text-accent-deep" />
                 <span>{{ pain.point }}</span>
               </li>
             </ul>
@@ -154,13 +154,13 @@ const unitLabel = computed(() => {
               <div
                 v-for="(d, i) in service.deliverables"
                 :key="i"
-                class="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6"
+                class="rounded-lg border border-line bg-surface p-6"
               >
                 <div class="flex items-start gap-3">
-                  <UIcon name="i-lucide-check" class="mt-1 h-5 w-5 shrink-0 text-[var(--color-success)]" />
-                  <h3 class="text-lg font-semibold leading-snug text-[var(--color-ink)]">{{ d.item }}</h3>
+                  <UIcon name="i-lucide-check" class="mt-1 h-5 w-5 shrink-0 text-success" />
+                  <h3 class="text-lg font-semibold leading-snug text-(--color-ink)">{{ d.item }}</h3>
                 </div>
-                <p v-if="d.description" class="mt-2 pl-8 text-base leading-[1.6] text-[var(--color-ink-muted)]">
+                <p v-if="d.description" class="mt-2 pl-8 text-base leading-[1.6] text-ink-muted">
                   {{ d.description }}
                 </p>
               </div>
@@ -168,32 +168,38 @@ const unitLabel = computed(() => {
           </section>
 
           <!-- Подробное описание (Lexical rich text): основной текст — тёмным -->
-          <section v-if="service.body" class="mt-14 max-w-[46rem] [&_p]:text-[var(--color-ink)]">
+          <section v-if="service.body" class="mt-14 max-w-184 [&_p]:text-(--color-ink)">
             <RichTextRenderer :content="service.body" text-class="text-lg" />
           </section>
 
           <!-- FAQ: аккордеон из UI kit (Nuxt UI) -->
           <section v-if="faqItems.length" class="mt-14">
             <h2 class="content-heading">Частые вопросы</h2>
-            <UAccordion :items="faqItems" type="single" collapsible class="mt-4" :ui="accordionUi" />
+            <UAccordion
+              :items="faqItems"
+              type="single"
+              collapsible
+              class="mt-4"
+              :ui="accordionUi"
+            />
           </section>
         </div>
 
         <!-- Сайдбар: цена + CTA -->
-        <aside class="min-w-0 [overflow-wrap:anywhere] lg:sticky lg:top-28 lg:self-start">
-          <div class="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 lg:p-7">
-            <p class="eyebrow text-[var(--color-ink)]">Стоимость</p>
+        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-28 lg:self-start">
+          <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
+            <p class="eyebrow text-(--color-ink)">Стоимость</p>
             <p
               v-if="priceLabel"
-              class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-[var(--color-ink)]"
+              class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-tight text-(--color-ink)"
             >
               от {{ priceLabel }} ₽
-              <span class="text-base font-medium tracking-normal text-[var(--color-ink-muted)]">/ {{ unitLabel }}</span>
+              <span class="text-base font-medium tracking-normal text-ink-muted">/ {{ unitLabel }}</span>
             </p>
-            <p v-else class="mt-3 text-base leading-[1.6] text-[var(--color-ink-muted)]">
+            <p v-else class="mt-3 text-base leading-[1.6] text-ink-muted">
               Рассчитаем стоимость под ваш объект
             </p>
-            <p v-if="service.pricing?.note" class="mt-2 text-base leading-[1.5] text-[var(--color-ink-muted)]">
+            <p v-if="service.pricing?.note" class="mt-2 text-base leading-normal text-ink-muted">
               {{ service.pricing.note }}
             </p>
             <NuxtLink to="/contacts" class="btn-lime mt-6 w-full">
@@ -213,4 +219,3 @@ const unitLabel = computed(() => {
     />
   </article>
 </template>
-

@@ -1,5 +1,5 @@
-import type { Service } from '#shared/types/payload'
 import type { ServicesResponse } from '../shared/payload-helpers'
+import type { Service } from '#shared/types/payload'
 
 /**
  * Список всех услуг (для сетки на /services и блока на главной).
@@ -22,7 +22,7 @@ export function useServices(options: { featuredOnly?: boolean } = {}) {
  * Одна услуга по slug — для посадочной /services/[slug].
  */
 export function useService(slug: string) {
-  return usePayload<{ docs: Service[]; totalDocs: number }>('services', {
+  return usePayload<{ docs: Service[], totalDocs: number }>('services', {
     where: payloadWhere({
       slug: { equals: slug },
       _status: { equals: 'published' },

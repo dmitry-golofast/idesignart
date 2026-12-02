@@ -1,5 +1,5 @@
-import type { Project } from '#shared/types/payload'
 import type { ProjectsResponse } from '../shared/payload-helpers'
+import type { Project } from '#shared/types/payload'
 
 /**
  * Список проектов (портфолио) с фильтрами.
@@ -32,7 +32,7 @@ export function useProjects(options: {
  * Один проект по slug — для страницы кейса /portfolio/[slug].
  */
 export function useProject(slug: string) {
-  return usePayload<{ docs: Project[]; totalDocs: number }>('projects', {
+  return usePayload<{ docs: Project[], totalDocs: number }>('projects', {
     where: payloadWhere({
       slug: { equals: slug },
       _status: { equals: 'published' },

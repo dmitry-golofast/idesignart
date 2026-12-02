@@ -54,13 +54,13 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
 </script>
 
 <template>
-  <section class="about-hero bg-[var(--color-surface)]">
+  <section class="about-hero bg-surface">
     <div class="container-app about-hero-inner">
       <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:min-h-0 lg:flex-1 lg:gap-16">
         <!-- Текст слева -->
         <div data-reveal>
           <h1 class="page-title">{{ titleText }}</h1>
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-ink-muted)]">
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">
             {{ descriptionText }}
           </p>
           <NuxtLink to="/#portfolio-grid" class="about-portfolio-link mt-8">
@@ -74,7 +74,7 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
              всю высоту колонки над цитатой -->
         <div class="flex flex-col lg:min-h-0 lg:self-stretch">
           <div
-            class="about-photo aspect-[4/5] lg:aspect-auto lg:min-h-0 lg:flex-1"
+            class="about-photo aspect-4/5 lg:aspect-auto lg:min-h-0 lg:flex-1"
             data-reveal="fade"
             style="--reveal-delay: 120ms"
           >
@@ -96,18 +96,18 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
 
           <figure
             v-if="quoteText"
-            class="mt-7 flex-none border-l-2 border-[var(--color-gold)] pl-5"
+            class="mt-7 flex-none border-l-2 border-(--color-gold) pl-5"
             data-reveal
             style="--reveal-delay: 240ms"
           >
-            <blockquote class="font-display text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
+            <blockquote class="font-display text-h4 leading-snug font-semibold tracking-[-0.01em] text-(--color-ink)">
               {{ quoteText }}
             </blockquote>
             <figcaption class="mt-3">
-              <span v-if="quoteAuthorText" class="text-sm font-semibold text-[var(--color-ink)]">
+              <span v-if="quoteAuthorText" class="text-sm font-semibold text-(--color-ink)">
                 {{ quoteAuthorText }}
               </span>
-              <span v-if="quoteRoleText" class="text-sm text-[var(--color-ink-muted)]">
+              <span v-if="quoteRoleText" class="text-sm text-ink-muted">
                 {{ quoteAuthorText ? ' · ' : '' }}{{ quoteRoleText }}
               </span>
             </figcaption>

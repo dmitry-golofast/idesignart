@@ -58,7 +58,7 @@ function chapterNum(s: PageSection): number | undefined {
  *  форма берёт первый featured-проект */
 function leadProject(s: PageSection): number | undefined {
   if (s.blockType !== 'contact-form') return undefined
-  const portfolio = props.sections.find((x) => x.blockType === 'portfolio-grid')
+  const portfolio = props.sections.find(x => x.blockType === 'portfolio-grid')
   const first = Array.isArray(portfolio?.projects) ? portfolio.projects[0] : undefined
   if (typeof first === 'number') return first
   return first && typeof first === 'object' && typeof first.id === 'number'
@@ -79,13 +79,13 @@ const CtaBanner = resolveComponent('BlocksCtaBanner')
 const ContactForm = resolveComponent('BlocksContactForm')
 
 const blockMap: Record<string, any> = {
-  hero: HeroSection,
+  'hero': HeroSection,
   'about-hero': AboutHero,
   'services-grid': ServicesGrid,
   'portfolio-grid': PortfolioShowcase,
   'process-steps': ProcessSteps,
-  testimonials: TestimonialsSection,
-  content: ContentSection,
+  'testimonials': TestimonialsSection,
+  'content': ContentSection,
   'cta-banner': CtaBanner,
   'contact-form': ContactForm,
 }
@@ -112,7 +112,7 @@ const isDev = import.meta.dev
     <!-- Dev-предупреждение для неизвестного блока -->
     <div
       v-if="!blockMap[section.blockType] && isDev"
-      class="container-app py-8 text-center text-[var(--color-error)]"
+      class="container-app py-8 text-center text-error"
     >
       ⚠️ Неизвестный блок: «{{ section.blockType }}»
     </div>

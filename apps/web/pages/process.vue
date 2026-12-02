@@ -7,13 +7,13 @@ useSeo({
 
 <template>
   <div>
-    <section class="bg-[var(--color-surface)] pt-32">
+    <section class="bg-surface pt-32">
       <div class="container-app pb-8">
         <p class="eyebrow">Процесс</p>
         <h1 class="page-title mt-3 max-w-3xl">
           Как мы работаем
         </h1>
-        <p class="mt-4 max-w-2xl text-lg text-[var(--color-ink-muted)]">
+        <p class="mt-4 max-w-2xl text-lg text-ink-muted">
           Прозрачный процесс от идеи до переезда. Вы всегда знаете, на каком этапе проект.
         </p>
       </div>

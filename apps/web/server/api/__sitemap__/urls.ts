@@ -38,10 +38,10 @@ export default defineSitemapEventHandler(async () => {
 
   const urls: ReturnType<typeof asSitemapUrl>[] = []
   // noindex-страницы в sitemap не входят
-  const indexable = <T extends PayloadDoc>(docs: T[]) => docs.filter((d) => !d.meta?.noindex)
+  const indexable = <T extends PayloadDoc>(docs: T[]) => docs.filter(d => !d.meta?.noindex)
 
   // Главная (slug = 'home' → корень)
-  for (const p of indexable(pages.docs).filter((p) => p.slug !== 'home')) {
+  for (const p of indexable(pages.docs).filter(p => p.slug !== 'home')) {
     urls.push(asSitemapUrl({ loc: `/${p.slug}`, lastmod: p.updatedAt }))
   }
   for (const p of indexable(projects.docs)) {

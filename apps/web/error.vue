@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // clearError, useSeo — Nuxt auto-imports
-const props = defineProps<{ error: { statusCode: number; message?: string } }>()
+const props = defineProps<{ error: { statusCode: number, message?: string } }>()
 
 useSeo({
   title: props.error.statusCode === 404 ? 'Страница не найдена' : 'Ошибка',
@@ -13,14 +13,14 @@ function handleClear() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col items-center justify-center bg-[var(--color-canvas)] px-6 text-center">
-    <p class="text-[clamp(5rem,15vw,12rem)] leading-none font-extrabold tracking-[-0.04em] text-[var(--color-accent)]">
+  <div class="flex min-h-screen flex-col items-center justify-center bg-(--color-canvas) px-6 text-center">
+    <p class="text-[clamp(5rem,15vw,12rem)] leading-none font-extrabold -tracking-wide text-(--color-accent)">
       {{ error.statusCode }}
     </p>
     <h1 class="section-title mt-4">
       {{ error.statusCode === 404 ? 'Страница не найдена' : 'Что-то пошло не так' }}
     </h1>
-    <p class="mt-3 max-w-md text-[var(--color-ink-muted)]">
+    <p class="mt-3 max-w-md text-ink-muted">
       {{ error.statusCode === 404
         ? 'Возможно, страница была перемещена или удалена.'
         : 'Произошла ошибка. Попробуйте обновить страницу.' }}

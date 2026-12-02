@@ -32,7 +32,7 @@ const typeLabels: Record<string, string> = {
 }
 
 // Пропорция кадра от sm и предел его высоты — те же, что в классах
-// sm:aspect-[3/2] и sm:max-h-[…] на кадре ниже
+// sm:aspect-3/2 и sm:max-h-[…] на кадре ниже
 const FRAME_RATIO = 3 / 2
 const FRAME_MAX_WIDTH = 1080
 
@@ -82,10 +82,10 @@ const carouselUi = {
   // Стрелки — поверх краёв кадра: дефолт UI kit на sm выносит их на 48px
   // за края карусели, а в колонке контента там сайдбар. Держим их на
   // середине кадра, а не слайда — под кадром строка подписи (16px + 24px)
-  prev: 'sm:start-4 sm:top-[calc(50%-20px)]',
-  next: 'sm:end-4 sm:top-[calc(50%-20px)]',
+  prev: 'sm:inset-s-4 sm:top-[calc(50%-20px)]',
+  next: 'sm:inset-e-4 sm:top-[calc(50%-20px)]',
   // Точки — по центру под подписью (позиция UI kit по умолчанию)
-  dot: 'bg-[var(--color-line)] data-[state=active]:bg-[var(--color-ink)]',
+  dot: 'bg-line data-[state=active]:bg-(--color-ink)',
   // auto-height меняет высоту контейнера — на узких экранах (там слайды
   // разной высоты) она меняется плавно
   container: 'transition-[height] duration-300 sm:transition-none',
@@ -116,13 +116,13 @@ const carouselUi = {
           <!-- Кадр: от sm — стабильная высота на все слайды. mx-auto — когда
                высота упирается в предел, кадр по aspect-ratio сужается;
                без этого он прижимается влево -->
-          <div class="sm:aspect-[3/2] sm:max-h-[min(70vh,720px)] sm:grid sm:place-items-center sm:mx-auto">
+          <div class="sm:aspect-3/2 sm:max-h-[min(70vh,720px)] sm:grid sm:place-items-center sm:mx-auto">
             <!-- Картинка: во всю ширину слайда со своими пропорциями, от sm —
                  вписана в кадр по высоте (grid + place-items-center) и по
                  центру; абс. позиционирование здесь не годится — Chrome
                  растягивает такой бокс на всю ширину кадра -->
             <div
-              class="relative w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface-alt)] sm:h-full sm:max-w-full sm:w-auto"
+              class="relative w-full overflow-hidden rounded-lg border border-line bg-surface-alt sm:h-full sm:max-w-full sm:w-auto"
               :style="{ aspectRatio: item.ratio }"
             >
               <NuxtImg
@@ -135,7 +135,7 @@ const carouselUi = {
               <!-- Плашка типа — тот же крем-чип, что на карточке проекта -->
               <span
                 v-if="item.typeLabel"
-                class="absolute top-4 left-4 rounded-[var(--radius-pill)] bg-[#fdfaf3]/92 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-[var(--color-ink)] uppercase backdrop-blur-sm"
+                class="absolute top-4 left-4 rounded-pill bg-surface/92 px-3.5 py-1.5 text-[11px] font-medium tracking-caps text-(--color-ink) uppercase backdrop-blur-sm"
               >
                 {{ item.typeLabel }}
               </span>
@@ -144,7 +144,7 @@ const carouselUi = {
           <!-- Подпись. В карусели строка одной высоты у всех слайдов — высота
                карусели не меняется при листании -->
           <figcaption
-            class="mt-4 text-base text-[var(--color-ink-muted)]"
+            class="mt-4 text-base text-ink-muted"
             :class="isCarousel ? 'sm:min-h-6 sm:truncate' : ''"
           >
             {{ item.caption }}

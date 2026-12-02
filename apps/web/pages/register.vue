@@ -23,7 +23,7 @@ useSeo({
     <section v-else class="section">
       <div class="container-app">
         <h1 class="font-display text-h1">Регистрация</h1>
-        <p class="mt-4 text-[var(--color-ink-muted)]">Форма регистрации появится здесь.</p>
+        <p class="mt-4 text-ink-muted">Форма регистрации появится здесь.</p>
       </div>
     </section>
   </div>

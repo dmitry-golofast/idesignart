@@ -46,11 +46,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       '[data-reveal]:not(.is-revealed), [data-reveal-line]:not(.is-revealed)',
     )
     if (reduced) {
-      els.forEach((el) => el.classList.add('is-revealed'))
+      els.forEach(el => el.classList.add('is-revealed'))
       return
     }
     const obs = ensureObserver()
-    els.forEach((el) => obs.observe(el))
+    els.forEach(el => obs.observe(el))
   }
 
   // Один скан на кадр, сколько бы мутаций ни пришло

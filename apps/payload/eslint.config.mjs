@@ -50,6 +50,9 @@ export default [
         destructuredArrayIgnorePattern: '^_',
         caughtErrorsIgnorePattern: '^(_|ignore)',
       }],
+      // Пробелы в конце строк — предупреждение, чинится на сохранении
+      // (та же политика, что в apps/web/eslint.config.mjs и apps/admin/eslint.config.mjs)
+      'no-trailing-spaces': 'warn',
     },
   },
   {

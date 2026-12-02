@@ -22,7 +22,7 @@ const leadSchema = z.object({
   source: z.string().default('website'),
   consent: z.literal(true, { errorMap: () => ({ message: 'Требуется согласие на обработку данных' }) }),
 }).refine(
-  (data) => data.email || data.phone,
+  data => data.email || data.phone,
   { message: 'Укажите email или телефон для связи', path: ['contact'] },
 )
 

@@ -68,7 +68,7 @@ const defaultSteps: ProcessStep[] = [
 
 const displaySteps = computed<(Omit<ProcessStep, 'image'> & { image: Media | null })[]>(() =>
   (Array.isArray(props.steps) && props.steps.length > 0 ? props.steps : defaultSteps)
-    .map((s) => ({ ...s, image: populated(s.image ?? null) })),
+    .map(s => ({ ...s, image: populated(s.image ?? null) })),
 )
 
 function imageUrl(image: Media | null): string | null {
@@ -83,8 +83,8 @@ const isCarousel = computed(() => displaySteps.value.length > 1)
    в UI kit (иконка 20px) + паддинг вокруг неё. С явным size и без
    паддинга иконка прилипает к краю кружка (тот же приём, что в
    GalleryCarousel) */
-const prevButton = { size: 'lg' as const, class: 'p-2.5', 'aria-label': 'Предыдущий шаг' }
-const nextButton = { size: 'lg' as const, class: 'p-2.5', 'aria-label': 'Следующий шаг' }
+const prevButton = { 'size': 'lg' as const, 'class': 'p-2.5', 'aria-label': 'Предыдущий шаг' }
+const nextButton = { 'size': 'lg' as const, 'class': 'p-2.5', 'aria-label': 'Следующий шаг' }
 
 /* Управление — строкой под слайдами, как в «Наших работах» на телефоне:
    по центру точки (= числу шагов), стрелки слева и справа от них; отступ
@@ -98,15 +98,15 @@ const nextButton = { size: 'lg' as const, class: 'p-2.5', 'aria-label': 'Сле�
    высоту от flex-раскладки секции, и для детей она не определена */
 const carouselUi = {
   root: 'flex w-full flex-col',
-  viewport: 'flex flex-col flex-1 min-h-[20rem]',
+  viewport: 'flex flex-col flex-1 min-h-80',
   container: 'flex-1 items-stretch',
   item: 'flex',
-  controls: 'mt-[var(--controls-gap)] flex items-center justify-center gap-4',
+  controls: 'mt-(--controls-gap) flex items-center justify-center gap-4',
   arrows: 'contents',
   prev: 'static translate-y-0 order-1',
   next: 'static translate-y-0 order-3',
   dots: 'static justify-center order-2',
-  dot: 'bg-[var(--color-line)] data-[state=active]:bg-[var(--color-ink)]',
+  dot: 'bg-line data-[state=active]:bg-(--color-ink)',
 }
 
 /* --- scroll-driven состояние --- */
@@ -138,10 +138,10 @@ function goToStep(i: number) {
   const n = displaySteps.value.length
   if (!el || n === 0) return
   const p = i === 0 ? 0 : i === n - 1 ? 1 - 0.25 / n : (i + 1) / n
-  const top =
-    el.getBoundingClientRect().top +
-    window.scrollY +
-    p * (el.offsetHeight - window.innerHeight)
+  const top
+    = el.getBoundingClientRect().top
+      + window.scrollY
+      + p * (el.offsetHeight - window.innerHeight)
   if (Math.abs(top - window.scrollY) < 2) return
   window.scrollTo(0, top)
 }
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
         <span class="sec-num" aria-hidden="true">{{ secNum }}</span>
         <h2 class="sec-title">{{ title || 'Как мы работаем' }}</h2>
       </div>
-      <p v-if="description" class="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--color-ink-muted)]">
+      <p v-if="description" class="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted">
         {{ description }}
       </p>
 
@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
           :ui="carouselUi"
         >
           <article
-            class="relative flex w-full flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-espresso)] p-[clamp(1.25rem,4.5vw,1.75rem)] text-[#f6f1e7]"
+            class="relative flex w-full flex-col justify-end overflow-hidden rounded-lg bg-espresso p-[clamp(1.25rem,4.5vw,1.75rem)] text-[#f6f1e7]"
           >
             <img
               v-if="imageUrl(item.image)"
@@ -295,13 +295,13 @@ onBeforeUnmount(() => {
               loading="lazy"
             />
             <div v-else class="absolute inset-0 bg-[radial-gradient(120%_90%_at_70%_20%,var(--color-espresso-soft),var(--color-espresso))]" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/78 via-black/35 to-black/20" aria-hidden="true" />
+            <div class="absolute inset-0 bg-linear-to-t from-black/78 via-black/35 to-black/20" aria-hidden="true" />
 
             <div class="relative">
-              <p class="meta-label !text-[#f6f1e7]/80">
+              <p class="meta-label text-[#f6f1e7]/80!">
                 Шаг {{ item.num }}<template v-if="item.duration"> — {{ item.duration }}</template>
               </p>
-              <h3 class="mt-3 text-[26px] leading-tight font-bold tracking-[-0.02em] text-[#f6f1e7]">
+              <h3 class="mt-3 text-[26px] leading-tight font-bold tracking-tight text-[#f6f1e7]">
                 {{ item.title }}
               </h3>
               <p class="mt-3 text-[15px] leading-relaxed text-[#f6f1e7]/75">

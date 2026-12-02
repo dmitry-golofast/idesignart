@@ -10,8 +10,8 @@ import { computed } from 'vue'
  */
 
 interface SettingsData {
-  brand?: { name?: string | null; tagline?: string | null }
-  contacts?: { email?: string | null; phone?: string | null; whatsapp?: string | null; telegram?: string | null; instagram?: string | null; address?: string | null }
+  brand?: { name?: string | null, tagline?: string | null }
+  contacts?: { email?: string | null, phone?: string | null, whatsapp?: string | null, telegram?: string | null, instagram?: string | null, address?: string | null }
 }
 
 const props = defineProps<{ settings?: SettingsData }>()
@@ -47,8 +47,8 @@ const { data: servicesData } = useServices({ featuredOnly: true })
 const serviceLinks = computed(() => {
   const docs = servicesData.value?.docs ?? []
   const links = docs
-    .filter((s) => s.title && s.slug)
-    .map((s) => ({ label: s.title as string, to: `/services/${s.slug}` }))
+    .filter(s => s.title && s.slug)
+    .map(s => ({ label: s.title as string, to: `/services/${s.slug}` }))
   return links.length > 0 ? links : DEFAULT_SERVICE_LINKS
 })
 
@@ -73,12 +73,12 @@ const telegramUrl = computed(() =>
 </script>
 
 <template>
-  <footer class="ft bg-[var(--color-espresso)] text-[#f6f1e7]">
+  <footer class="ft bg-espresso text-[#f6f1e7]">
     <div class="container-app pt-16 pb-8 lg:pt-24">
       <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr] lg:gap-8">
         <!-- Бренд + описание + соцсети -->
         <div>
-          <div class="font-display text-2xl font-extrabold tracking-[-0.02em]">{{ brand }}</div>
+          <div class="font-display text-2xl font-extrabold tracking-tight">{{ brand }}</div>
           <p class="mt-3 max-w-xs text-sm leading-relaxed text-[#f6f1e7]/60">
             {{ tagline }}
           </p>
@@ -128,13 +128,13 @@ const telegramUrl = computed(() =>
           <a
             v-if="contacts.email"
             :href="`mailto:${contacts.email}`"
-            class="mt-2 block font-display text-[clamp(1.375rem,2vw,1.875rem)] font-semibold tracking-[-0.02em] text-[#f6f1e7] no-underline transition-opacity hover:opacity-75"
+            class="mt-2 block font-display text-[clamp(1.375rem,2vw,1.875rem)] font-semibold tracking-tight text-[#f6f1e7] no-underline transition-opacity hover:opacity-75"
           >
             {{ contacts.email }}
           </a>
           <ul class="mt-5 space-y-2.5 text-sm text-[#f6f1e7]/60">
             <li v-if="contacts.phone">
-              <a :href="`tel:${contacts.phone}`" class="ft-link !text-[#f6f1e7]/60">{{ contacts.phone }}</a>
+              <a :href="`tel:${contacts.phone}`" class="ft-link text-[#f6f1e7]/60!">{{ contacts.phone }}</a>
             </li>
             <li v-if="contacts.address" class="pt-1 leading-relaxed">
               {{ contacts.address }}
@@ -149,7 +149,7 @@ const telegramUrl = computed(() =>
         <NuxtLink to="/privacy" class="transition-colors hover:text-[#f6f1e7]">
           Политика конфиденциальности
         </NuxtLink>
-        <span class="chip-outline !border-[#e0b73f]/70 !text-[#e0b73f]">{{ brand }} — дизайн интерьеров</span>
+        <span class="chip-outline border-[#e0b73f]/70! text-[#e0b73f]!">{{ brand }} — дизайн интерьеров</span>
       </div>
     </div>
   </footer>

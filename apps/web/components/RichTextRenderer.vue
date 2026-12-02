@@ -25,7 +25,7 @@ interface LexicalNode {
   target?: string
   text?: string
   children?: LexicalNode[]
-  value?: { url?: string; alt?: string; filename?: string; width?: number; height?: number }
+  value?: { url?: string, alt?: string, filename?: string, width?: number, height?: number }
   direction?: string | null
 }
 
@@ -87,7 +87,7 @@ function headingTag(tag?: string | string[]): string {
 
 <template>
   <div
-    class="prose-content space-y-5 leading-[var(--text--body--line-height)] text-[var(--color-ink-muted)]"
+    class="prose-content space-y-5 leading-(--text--body--line-height) text-ink-muted"
     :class="textClass || 'text-body'"
   >
     <template v-for="(node, i) in nodes" :key="i">
@@ -99,7 +99,7 @@ function headingTag(tag?: string | string[]): string {
             :href="child.url"
             :rel="child.rel || 'noopener noreferrer'"
             :target="child.target || '_blank'"
-            class="text-[var(--color-accent)] underline underline-offset-2 hover:text-[var(--color-accent-deep)]"
+            class="text-(--color-accent) underline underline-offset-2 hover:text-accent-deep"
           >
             {{ child.children?.map((c) => c.text || '').join('') }}
           </a>
@@ -111,7 +111,7 @@ function headingTag(tag?: string | string[]): string {
       <component
         :is="headingTag(node.tag)"
         v-else-if="node.type === 'heading'"
-        class="font-display text-[var(--color-ink)]"
+        class="font-display text-(--color-ink)"
         :class="{
           'text-h2 mt-10': headingTag(node.tag) === 'h2',
           'text-h3 mt-8': headingTag(node.tag) === 'h3',
@@ -126,18 +126,18 @@ function headingTag(tag?: string | string[]): string {
       <!-- Список -->
       <ul
         v-else-if="node.type === 'list' && node.listType === 'bullet'"
-        class="list-disc space-y-2 pl-6 marker:text-[var(--color-accent)]"
+        class="list-disc space-y-2 pl-6 marker:text-(--color-accent)"
       >
         <li v-for="(item, j) in node.children" :key="j">
           <template v-for="(c, k) in item.children" :key="k">
             <p v-if="c.type === 'text'" :class="inlineClasses(c.format)">{{ c.text }}</p>
-            <RichTextRenderer v-else :content="[c]" class="!space-y-0" />
+            <RichTextRenderer v-else :content="[c]" class="space-y-0!" />
           </template>
         </li>
       </ul>
       <ol
         v-else-if="node.type === 'list' && node.listType === 'number'"
-        class="list-decimal space-y-2 pl-6 marker:font-display marker:text-[var(--color-accent)]"
+        class="list-decimal space-y-2 pl-6 marker:font-display marker:text-(--color-accent)"
       >
         <li v-for="(item, j) in node.children" :key="j">
           <template v-for="(c, k) in item.children" :key="k">
@@ -149,7 +149,7 @@ function headingTag(tag?: string | string[]): string {
       <!-- Цитата -->
       <blockquote
         v-else-if="node.type === 'quote'"
-        class="border-l-2 border-[var(--color-accent)] pl-6 font-display text-xl italic text-[var(--color-ink)]"
+        class="border-l-2 border-(--color-accent) pl-6 font-display text-xl italic text-(--color-ink)"
       >
         <template v-for="(child, j) in node.children" :key="j">
           <span :class="inlineClasses(child.format)">{{ child.text }}</span>
@@ -157,18 +157,18 @@ function headingTag(tag?: string | string[]): string {
       </blockquote>
 
       <!-- Горизонтальная линия -->
-      <hr v-else-if="node.type === 'horizontalrule'" class="border-[var(--color-line)]" />
+      <hr v-else-if="node.type === 'horizontalrule'" class="border-line" />
 
       <!-- Изображение (upload) -->
-      <figure v-else-if="node.type === 'upload' && node.value?.url" class="!my-8">
+      <figure v-else-if="node.type === 'upload' && node.value?.url" class="my-8!">
         <NuxtImg
           :src="imgUrl(node.value.url)"
           :alt="node.value.alt || node.value.filename || ''"
-          class="w-full rounded-[var(--radius-lg)] object-cover"
+          class="w-full rounded-lg object-cover"
           sizes="md:768px xl:100vw"
           format="webp,avif"
         />
-        <figcaption v-if="node.value.alt" class="mt-2 text-sm text-[var(--color-ink-subtle)]">
+        <figcaption v-if="node.value.alt" class="mt-2 text-sm text-ink-subtle">
           {{ node.value.alt }}
         </figcaption>
       </figure>
@@ -177,7 +177,7 @@ function headingTag(tag?: string | string[]): string {
       <RichTextRenderer
         v-else-if="node.children?.length"
         :content="node.children"
-        class="!space-y-0"
+        class="space-y-0!"
       />
     </template>
   </div>

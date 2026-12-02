@@ -27,7 +27,7 @@ const payloadBase = config.public.payloadApiUrl as string
 
 // Сужаем связи Payload (number | Media / number | Category) до объектов
 const posts = computed(() =>
-  (data.value?.docs || []).map((post) => ({
+  (data.value?.docs || []).map(post => ({
     ...post,
     cover: populated(post.coverImage),
     category: populated(post.categories?.[0] ?? null),
@@ -36,7 +36,7 @@ const posts = computed(() =>
 
 // Человекочитаемое имя активной категории (пустой список под фильтром)
 const activeCategoryTitle = computed(
-  () => allCategories.value.find((c) => c.slug === category.value)?.title ?? category.value ?? '',
+  () => allCategories.value.find(c => c.slug === category.value)?.title ?? category.value ?? '',
 )
 
 function imgUrl(url?: string) {
@@ -70,7 +70,12 @@ function formatDate(date?: string) {
           role="group"
           aria-label="Фильтр статей по категориям"
         >
-          <button type="button" class="chip-filter" :aria-pressed="!category" @click="navigateTo({ path: '/blog', query: {} })">
+          <button
+            type="button"
+            class="chip-filter"
+            :aria-pressed="!category"
+            @click="navigateTo({ path: '/blog', query: {} })"
+          >
             Все статьи
           </button>
           <button
@@ -90,9 +95,9 @@ function formatDate(date?: string) {
             v-for="post in posts"
             :key="post.id"
             :to="`/blog/${post.slug}`"
-            class="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)] transition-colors duration-300 hover:border-[var(--color-ink)]"
+            class="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors duration-300 hover:border-(--color-ink)"
           >
-            <div v-if="post.cover?.url" class="aspect-[16/10] overflow-hidden">
+            <div v-if="post.cover?.url" class="aspect-16/10 overflow-hidden">
               <NuxtImg
                 :src="imgUrl(post.cover.url)"
                 :alt="post.cover.alt || post.title"
@@ -102,21 +107,21 @@ function formatDate(date?: string) {
               />
             </div>
             <div class="flex flex-1 flex-col p-6">
-              <div class="mb-2 flex items-center gap-3 text-xs text-[var(--color-ink-subtle)]">
-                <span v-if="post.category?.title" class="text-[var(--color-accent-deep)]">{{ post.category.title }}</span>
+              <div class="mb-2 flex items-center gap-3 text-xs text-ink-subtle">
+                <span v-if="post.category?.title" class="text-accent-deep">{{ post.category.title }}</span>
                 <span>·</span>
                 <time v-if="post.publishedAt">{{ formatDate(post.publishedAt) }}</time>
               </div>
-              <h2 class="mb-2 text-lg font-bold tracking-[-0.01em] text-[var(--color-ink)]">
+              <h2 class="mb-2 text-lg font-bold tracking-[-0.01em] text-(--color-ink)">
                 {{ post.title }}
               </h2>
-              <p class="flex-1 text-sm text-[var(--color-ink-muted)]">{{ post.excerpt }}</p>
+              <p class="flex-1 text-sm text-ink-muted">{{ post.excerpt }}</p>
             </div>
           </NuxtLink>
         </div>
 
         <div v-else class="py-20 text-center">
-          <p class="text-[var(--color-ink-muted)]">
+          <p class="text-ink-muted">
             {{ category ? `Статей в категории «${activeCategoryTitle}» пока нет.` : 'Статьи скоро появятся.' }}
           </p>
         </div>

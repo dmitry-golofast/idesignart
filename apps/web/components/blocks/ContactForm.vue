@@ -37,8 +37,8 @@ const config = useRuntimeConfig()
 const payloadBase = config.public.payloadApiUrl as string
 
 const { data: servicesData } = useServices()
-const serviceOptions = computed<{ label: string; value: string | number }[]>(() =>
-  (servicesData.value?.docs || []).map((s) => ({
+const serviceOptions = computed<{ label: string, value: string | number }[]>(() =>
+  (servicesData.value?.docs || []).map(s => ({
     label: s.title,
     value: s.id,
   })),
@@ -193,7 +193,12 @@ async function onSubmit() {
             </div>
 
             <!-- Форма -->
-            <form v-else class="cf-form" novalidate @submit.prevent="onSubmit">
+            <form
+              v-else
+              class="cf-form"
+              novalidate
+              @submit.prevent="onSubmit"
+            >
               <p class="cf-status">
                 <span class="cf-status-dot" aria-hidden="true" />
                 {{ AVAILABILITY }}
@@ -238,7 +243,9 @@ async function onSubmit() {
                       v-if="errors.phone || errors.contact"
                       id="lead-phone-error"
                       class="cf-error"
-                    >{{ errors.contact || errors.phone }}</p>
+                    >
+                      {{ errors.contact || errors.phone }}
+                    </p>
                   </div>
                   <div class="cf-field">
                     <label class="cf-label" for="lead-email">Email</label>
@@ -339,8 +346,18 @@ async function onSubmit() {
               <!-- Альтернативные каналы: у кого нет времени на форму -->
               <div v-if="hasAltContacts" class="cf-alt">
                 <span>Удобнее написать или позвонить?</span>
-                <a v-if="whatsappUrl" :href="whatsappUrl" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                <a v-if="telegramUrl" :href="telegramUrl" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a
+                  v-if="whatsappUrl"
+                  :href="whatsappUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >WhatsApp</a>
+                <a
+                  v-if="telegramUrl"
+                  :href="telegramUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Telegram</a>
                 <a v-if="contacts.phone" :href="`tel:${contacts.phone}`">{{ contacts.phone }}</a>
               </div>
             </form>
