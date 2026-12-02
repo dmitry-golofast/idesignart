@@ -15,12 +15,12 @@ import type { Category, Project } from '#shared/types/payload'
  * на экран, кубы ниже своих мест, когда блок полностью разместился —
  * стоят на 100px ниже базовых позиций, дальше уплывают вверх.
  *
- * Проекты сменяются по клику (стрелки, миниатюры, клик по обложке или
- * по категории в нижней строке) с эффектом: верхний слой с новой обложкой
- * открывается шторкой (clip-path по направлению навигации) поверх нижнего
- * слоя с предыдущей; текст панели перезапускает каскад. Смена слоёв не
- * использует Vue-Transition — ключ перезапускает CSS-анимацию, ничего
- * не зависит от leave-хуков. Клавиши ← / → работают, когда фокус внутри секции.
+ * Обложки — слайдер на готовом UCarousel из UI kit (как мобильный «Как мы
+ * работаем», ProcessSteps): листается перетаскиванием — мышью на десктопе,
+ * свайпом на телефоне. Панель описания стоит поверх слайдера на месте:
+ * фото едут под ней, а текст панели при смене проекта перезапускает каскад.
+ * Смена текста не использует Vue-Transition — ключ перезапускает
+ * CSS-анимацию, ничего не зависит от leave-хуков.
  *
  * Данные: проекты из Payload (ручной выбор в админке либо featured),
  * категории типа «Проект» — навигация в нижней строке.
@@ -28,7 +28,9 @@ import type { Category, Project } from '#shared/types/payload'
  * Управление: на десктопе — миниатюры и стрелки справа под сценой. На
  * мобильном (<768) миниатюр нет: по центру точки (= числу проектов),
  * стрелки слева и справа от них — та же строка, что в мобильном
- * «Как мы работаем» (ProcessSteps).
+ * «Как мы работаем» (ProcessSteps). Перетаскивание — не единственный
+ * способ (WCAG 2.5.7): стрелки, миниатюры, точки, категории в нижней
+ * строке и клавиши ← / → (фокус внутри секции) листают тот же слайдер.
  */
 defineOptions({ inheritAttrs: false })
 
@@ -59,28 +61,59 @@ const displayProjects = computed(() =>
 )
 
 /* ---------- карусель ---------- */
+/** Доступ к API карусели. UCarousel (Nuxt UI 4.9) отдаёт наружу только
+ *  emblaRef и emblaApi; типы самого embla в web-приложение не подняты,
+ *  поэтому описаны только методы, которые здесь используются */
+interface CarouselApi {
+  scrollTo: (index: number) => void
+  scrollPrev: () => void
+  scrollNext: () => void
+}
+const carousel = ref<{ emblaApi?: CarouselApi } | null>(null)
+
+/* Индекс текущего слайда приходит из карусели (событие select): панель,
+   счётчик, активные миниатюры и точки следуют за ним при любом способе
+   листания — перетаскивании, стрелках, клавишах. Выборка может стать
+   короче уже выбранного слайда — тогда показываем первый проект */
 const active = ref(0)
-const direction = ref<1 | -1>(1)
 
-/* Предыдущий проект остаётся нижним слоем сцены: верхний (текущий)
-   открывается шторкой поверх него. Смена не зависит от leave-транзишнов
-   Vue — ключ перезапускает CSS-анимацию, слои меняются мгновенно */
-const previous = ref<Project | null>(null)
-
-const current = computed(() => displayProjects.value[active.value])
+const current = computed(
+  () => displayProjects.value[active.value] ?? displayProjects.value[0],
+)
 const total = computed(() => displayProjects.value.length)
 
-function go(i: number, dir?: 1 | -1) {
-  if (total.value === 0) return
-  const target = ((i % total.value) + total.value) % total.value
-  if (target !== active.value) {
-    previous.value = current.value ?? previous.value
-    direction.value = dir ?? (target > active.value ? 1 : -1)
-  }
-  active.value = target
+function onSelect(index: number) {
+  active.value = index
 }
-const next = () => go(active.value + 1, 1)
-const prev = () => go(active.value - 1, -1)
+
+/* Карусель кольцевая (loop): за последним проектом идёт первый и обратно.
+   Все способы листания ведут сюда — это один и тот же слайдер. Клавиши ← / →
+   при этом слушает секция (capture, с остановкой распространения):
+   собственный обработчик карусели не должен сработать следом — API embla
+   переключает слайд мгновенно, и второй вызов сделал бы ещё один шаг */
+const next = () => carousel.value?.emblaApi?.scrollNext()
+const prev = () => carousel.value?.emblaApi?.scrollPrev()
+const go = (i: number) => carousel.value?.emblaApi?.scrollTo(i)
+
+/* Слайды вплотную и точно по краям рамки: UI kit кладёт на слайд ps-4 и
+   компенсирует его отрицательным полем контейнера — это его зазор между
+   слайдами, здесь он не нужен. Карусель растянута на высоту сцены цепочкой
+   flex (тот же приём, что в мобильном «Как мы работаем»): сцена получает
+   высоту от раскладки секции, и процентные высоты для детей не определены */
+const carouselUi = {
+  root: 'flex w-full flex-col',
+  /* Курсор обещает перетаскивание, при нажатии — «схватили» */
+  viewport: 'flex flex-col flex-1 cursor-grab active:cursor-grabbing',
+  container: 'flex-1 ms-0 items-stretch',
+  item: 'relative ps-0',
+}
+
+/* Обложки остальных слайдов грузятся заранее, как только блок подходит
+   к экрану. lazy здесь не годится: на широком экране дальние слайды за
+   пределами порога ленивой загрузки — третий и дальше подъезжали бы
+   пустыми, пока картинка не догрузится */
+const preloadCovers = ref(false)
+let coversObserver: IntersectionObserver | null = null
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -194,17 +227,34 @@ function updateProgress() {
   cubeShift.value = settleP - p
 }
 
+/* Reduced motion: кубы статичны (параллакс не включаем), смена слайдов —
+   без анимации. Узнаём на клиенте: до монтирования значение одинаковое
+   на сервере и на клиенте, разметка первого рендера совпадает */
+const reducedMotion = ref(false)
+
 onMounted(() => {
-  // Reduced motion: кубы статичны, параллакс не включаем
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  window.addEventListener('scroll', updateProgress, { passive: true })
-  window.addEventListener('resize', updateProgress, { passive: true })
-  updateProgress()
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reducedMotion.value) {
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress, { passive: true })
+    updateProgress()
+  }
+
+  // Обложки остальных слайдов — с запасом до входа блока (см. preloadCovers)
+  if (sectionEl.value) {
+    coversObserver = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return
+      preloadCovers.value = true
+      coversObserver?.disconnect()
+    }, { rootMargin: '400px' })
+    coversObserver.observe(sectionEl.value)
+  }
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateProgress)
   window.removeEventListener('resize', updateProgress)
+  coversObserver?.disconnect()
 })
 </script>
 
@@ -212,11 +262,10 @@ onBeforeUnmount(() => {
   <section
     ref="sectionEl"
     class="showcase"
-    aria-roledescription="карусель"
     :aria-label="title || 'Наши работы'"
     :style="{ '--p': progress.toFixed(3), '--cs': cubeShift.toFixed(3) }"
-    @keydown.left.prevent="prev"
-    @keydown.right.prevent="next"
+    @keydown.left.capture.prevent.stop="prev"
+    @keydown.right.capture.prevent.stop="next"
   >
     <!-- Фирменный фон: тёплое свечение за сценой + зерно (псевдоэлементы) -->
 
@@ -249,45 +298,33 @@ onBeforeUnmount(() => {
       <h2 class="sec-title">{{ title || 'Наши работы' }}</h2>
     </header>
 
-    <!-- Сцена: обложка проекта + панель описания -->
+    <!-- Сцена: слайдер обложек — перетаскивание мышью и свайп — и неподвижная
+         панель описания поверх него -->
     <div v-if="total && current" class="stage" data-reveal="zoom">
-      <div class="frame" :data-dir="direction === -1 ? 'prev' : 'next'">
-        <!-- Нижний слой — предыдущий проект (под шторкой верхнего) -->
-        <div v-if="previous" class="work-layer" aria-hidden="true">
+      <div class="frame">
+        <UCarousel
+          ref="carousel"
+          v-slot="{ item, index }"
+          :items="displayProjects"
+          align="start"
+          :loop="total > 1"
+          :duration="reducedMotion ? 0 : undefined"
+          aria-label="Проекты"
+          :ui="carouselUi"
+          @select="onSelect"
+        >
           <NuxtImg
-            v-if="coverUrl(previous)"
-            :src="coverUrl(previous)"
-            :alt="''"
+            v-if="coverUrl(item)"
+            :src="coverUrl(item)"
+            :alt="coverAlt(item)"
             sizes="lg:78vw 100vw"
             format="webp,avif"
-            loading="lazy"
+            :loading="index === 0 || preloadCovers ? 'eager' : 'lazy'"
+            :fetchpriority="index === 0 ? undefined : 'low'"
             decoding="async"
             class="work-img"
           />
-        </div>
-
-        <!-- Верхний слой — текущий проект: keyed-ключ перезапускает шторку -->
-        <div :key="current.id" class="work-layer work-top">
-          <NuxtImg
-            v-if="coverUrl(current)"
-            :src="coverUrl(current)"
-            :alt="coverAlt(current)"
-            sizes="lg:78vw 100vw"
-            format="webp,avif"
-            loading="eager"
-            decoding="async"
-            class="work-img"
-          />
-        </div>
-
-        <!-- Кликовая зона поверх обложки: смена на следующий проект -->
-        <button
-          v-if="total > 1"
-          type="button"
-          class="stage-hit"
-          aria-label="Показать следующий проект"
-          @click="next"
-        />
+        </UCarousel>
 
         <!-- Панель описания: keyed-ключ перезапускает каскад появления -->
         <div :key="current.id" class="panel">
@@ -487,6 +524,8 @@ onBeforeUnmount(() => {
 
 .frame {
   position: relative;
+  /* Карусель внутри — flex-пункт: тянется на высоту рамки (см. carouselUi) */
+  display: flex;
   /* Референс: сцена ~3/4 ширины, по краям тёмные поля для кубов */
   width: min(86%, 1560px);
   margin-inline: auto;
@@ -494,12 +533,6 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background-color: var(--color-surface-alt);
   box-shadow: 0 32px 110px rgba(0, 0, 0, 0.42);
-}
-
-.work-layer {
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-surface-alt);
 }
 
 .work-img {
@@ -511,61 +544,10 @@ onBeforeUnmount(() => {
   /* Без параллакса: фото в рамке статично, глубину даёт только фон */
 }
 
-/* Верхний слой с текущим проектом: шторка clip-path по направлению
-   навигации + ken-burns. Анимация перезапускается сменой :key слоя —
-   без Vue-транзишнов, смена не зависит от leave-хуков */
-.work-top {
-  z-index: 2;
-  animation: work-wipe 0.8s var(--ease-premium) both;
-}
-.frame[data-dir='prev'] .work-top {
-  animation-name: work-wipe-prev;
-}
-
-@keyframes work-wipe {
-  from {
-    clip-path: inset(0 0 0 100%);
-    opacity: 0.55;
-  }
-  to {
-    clip-path: inset(0);
-    opacity: 1;
-  }
-}
-@keyframes work-wipe-prev {
-  from {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0.55;
-  }
-  to {
-    clip-path: inset(0);
-    opacity: 1;
-  }
-}
-
-/* Ken-burns: новое фото «оседает» из лёгкого зума */
-.work-top .work-img {
-  animation: work-zoom 1.15s var(--ease-premium) both;
-}
-@keyframes work-zoom {
-  from {
-    transform: scale(1.09);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-/* Кликовая зона смены проекта */
-.stage-hit {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-}
-.stage-hit:focus-visible {
+/* Фокус клавиатурой на самой карусели (область перетаскивания — tabindex=0):
+   кольцо внутри рамки. По мыши (`:focus`, без `:focus-visible`) рамка
+   не подсвечивается */
+.frame :deep([data-slot='root']):focus-visible {
   outline: 2px solid rgba(246, 241, 231, 0.9);
   outline-offset: -6px;
 }
