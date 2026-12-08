@@ -135,28 +135,10 @@
     border: none;
   }
 
-  /* Editorial-шапка секции: номер главы + заголовок во всю ширину + hairline.
-     Пример: «01 — Чем мы можем помочь» как главы ayocin («1. Air purification») */
+  /* Editorial-шапка секции: заголовок во всю ширину + hairline */
   .sec-head {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    column-gap: clamp(1.5rem, 4vw, 4rem);
     padding-bottom: clamp(1.25rem, 2.5vw, 2rem);
     border-bottom: 1px solid var(--color-line);
-  }
-
-  .sec-num {
-    /* Размер заголовка; цифры залиты эспрессо с прозрачностью 30%.
-       Табличные цифры: колонка номера не «дышит» от глифа («01» ≠ «02»
-       в пропорциональных цифрах) — заголовки всех глав на одной вертикали */
-    font-variant-numeric: tabular-nums;
-    font-size: clamp(2.5rem, 5.5vw, 7rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: var(--color-espresso);
-    opacity: 0.3;
   }
 
   .sec-title {

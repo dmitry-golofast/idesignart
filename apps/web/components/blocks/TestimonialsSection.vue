@@ -5,15 +5,11 @@
  * буква-индекс в кольце, имя и роль. Появление — stagger.
  * Принимает items из CMS или через props.
  */
-const props = defineProps<{
+defineProps<{
   eyebrow?: string
   title?: string
   items?: { quote: string, author: string, role?: string }[]
-  /** Номер главы — присваивается по порядку блоков на странице (PageSections) */
-  num?: number
 }>()
-
-const secNum = computed(() => String(props.num ?? 1).padStart(2, '0'))
 
 /** Буквенные индексы A/B/C… — editorial-нумерация как у ayocin */
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
@@ -26,7 +22,6 @@ const letter = (i: number) => LETTERS[i] ?? String(i + 1)
     <div class="container-app">
       <!-- Editorial-шапка -->
       <div class="sec-head" data-reveal>
-        <span class="sec-num" aria-hidden="true">{{ secNum }}</span>
         <h2 v-if="title" class="sec-title">{{ title }}</h2>
         <h2 v-else class="sec-title">{{ eyebrow || 'Отзывы' }}</h2>
       </div>
