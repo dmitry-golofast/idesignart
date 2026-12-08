@@ -3,8 +3,12 @@
  * /services — концентратор услуг.
  * Ссылается на отдельные посадочные /services/[slug].
  *
- * Фон и заголовок блока редактируются в одном месте — в CMS-блоке
- * «Сетка услуг» на главной; здесь берём из него bgImage.
+ * bgImage — из CMS-блока «Сетка услуг» на главной (редактируется в одном
+ * месте); использует ли его компонент — см. ServicesGrid.
+ *
+ * Блок — первый на странице и стоит под шапкой в потоке: передаём
+ * first-screen, без собственной зоны под шапку (иначе отступ сверху
+ * «накапливается» дважды, а низ композиции уходит за первый экран)
  */
 useSeo({
   title: 'Услуги — дизайн интерьера и 3D-визуализация',
@@ -19,6 +23,6 @@ const servicesBlock = computed(() =>
 
 <template>
   <div>
-    <BlocksServicesGrid title="Что мы делаем" :bg-image="servicesBlock?.bgImage" />
+    <BlocksServicesGrid title="Что мы делаем" first-screen :bg-image="servicesBlock?.bgImage" />
   </div>
 </template>
