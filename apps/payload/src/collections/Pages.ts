@@ -8,6 +8,8 @@ import { ContentBlock } from '../blocks/ContentBlock'
 import { CtaBlock } from '../blocks/CtaBlock'
 import { ContactBlock } from '../blocks/ContactBlock'
 import { AboutBlock } from '../blocks/AboutBlock'
+import { AboutRibbonBlock } from '../blocks/AboutRibbonBlock'
+import { AchievementsBlock } from '../blocks/AchievementsBlock'
 
 // SEO-поля (meta.title/description/image/noindex) добавляет плагин
 // @payloadcms/plugin-seo — см. payload.config.ts
@@ -56,6 +58,8 @@ export const Pages: CollectionConfig = {
         ServicesBlock,
         PortfolioBlock,
         ProcessBlock,
+        AboutRibbonBlock,
+        AchievementsBlock,
         TestimonialsBlock,
         ContentBlock,
         CtaBlock,

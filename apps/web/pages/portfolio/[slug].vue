@@ -148,8 +148,9 @@ const facts = computed(() =>
           </section>
         </div>
 
-        <!-- Сайдбар: параметры проекта + CTA (у услуги здесь цена) -->
-        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-28 lg:self-start">
+        <!-- Сайдбар: параметры проекта + CTA (у услуги здесь цена).
+             Прилипает на 36px ниже верха экрана -->
+        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-9 lg:self-start">
           <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
             <p class="eyebrow text-(--color-ink)">О проекте</p>
             <dl v-if="facts.length" class="mt-4">

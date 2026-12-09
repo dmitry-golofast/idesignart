@@ -119,9 +119,9 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
 </template>
 
 <style scoped>
-/* Полноэкранная глава: минимум один вьюпорт МИНУС sticky-шапка (она
-   занимает поток над блоком — эту величину из вьюпорта вычитают блоки
-   первого экрана, см. комментарий у --header-height в tokens.css).
+/* Полноэкранная глава: минимум один вьюпорт МИНУС шапка (она занимает
+   поток над блоком — эту величину из вьюпорта вычитают блоки первого экрана,
+   см. комментарий у --header-height в tokens.css).
    min-height, а не height: на мобильных контент выше вьюпорта, секция
    растягивается и цитата не обрезается */
 .about-hero {
@@ -131,7 +131,7 @@ const quoteRoleText = computed(() => str(props.quoteRole, ''))
   min-height: calc(100vh - var(--header-height, 76px));
   min-height: calc(100svh - var(--header-height, 76px));
   min-height: calc(100dvh - var(--header-height, 76px));
-  /* Шапка прилипает и перекрывает верхние 76px — контент начинается под ней */
+  /* Шапка стоит над блоком в потоке — контент начинается под ней */
   padding-top: clamp(1.5rem, 4vh, 3rem);
   padding-bottom: clamp(1.25rem, 3vh, 2.5rem);
 }

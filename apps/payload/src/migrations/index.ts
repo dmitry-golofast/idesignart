@@ -17,6 +17,7 @@ import * as migration_20261021_161500_drop_settings_social_proof_lead_magnet fro
 import * as migration_20261021_164000_settings_seo_plugin_meta from './20261021_164000_settings_seo_plugin_meta';
 import * as migration_20261022_161500_add_about_hero_block from './20261022_161500_add_about_hero_block';
 import * as migration_20261124_213000_tags_collection__posts_categories from './20261124_213000_tags_collection__posts_categories';
+import * as migration_20261209_190000_add_about_ribbon_and_achievements_blocks from './20261209_190000_add_about_ribbon_and_achievements_blocks';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261124_213000_tags_collection__posts_categories.up,
     down: migration_20261124_213000_tags_collection__posts_categories.down,
     name: '20261124_213000_tags_collection__posts_categories',
+  },
+  {
+    up: migration_20261209_190000_add_about_ribbon_and_achievements_blocks.up,
+    down: migration_20261209_190000_add_about_ribbon_and_achievements_blocks.down,
+    name: '20261209_190000_add_about_ribbon_and_achievements_blocks',
   },
 ];

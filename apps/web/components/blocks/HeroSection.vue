@@ -3,8 +3,8 @@
  * HeroSection — главный экран в языке ayocin.com (редизайн v3):
  * панорамное фото-фон во весь экран, над ним гигантский заголовок
  * во всю ширину (строки выезжают из-под маски), угловые метаданные
- * («• eyebrow», «© год»), внизу — описание, CTA-пилюля со стрелкой
- * и нижняя строка с hairline.
+ * («• eyebrow», «© год»), внизу — CTA-пилюля со стрелкой у левого края
+ * и описание у правого (на телефоне — друг под другом).
  *
  * Тексты и медиа приходят из CMS (Pages → блок hero): eyebrow,
  * titleLines, description, cta, image/mobileImage, imageCaption.
@@ -213,18 +213,10 @@ const ctaOrbIcon = computed(() => {
         </div>
       </div>
 
-      <!-- Низ: описание + CTA слева, caption справа -->
+      <!-- Низ: CTA у левого края, описание у правого (на телефоне — в столбик);
+           caption, если включён, — у правого края -->
       <div class="hero-foot">
         <div class="hero-foot-main">
-          <p
-            v-if="hero.description"
-            class="hero-description"
-            data-reveal
-            style="--reveal-delay: 420ms"
-          >
-            {{ hero.description }}
-          </p>
-
           <UButton
             v-if="ctaVisible"
             :to="cta.href"
@@ -241,6 +233,14 @@ const ctaOrbIcon = computed(() => {
               <UIcon :name="ctaOrbIcon" />
             </span>
           </UButton>
+          <p
+            v-if="hero.description"
+            class="hero-description"
+            data-reveal
+            style="--reveal-delay: 420ms"
+          >
+            {{ hero.description }}
+          </p>
         </div>
 
         <p
@@ -269,7 +269,9 @@ const ctaOrbIcon = computed(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Весь первый экран: вьюпорт минус sticky-шапка (--header-height — токен в tokens.css).
+  /* Первый экран под шапкой, стоящей в потоке: вьюпорт минус её высота
+     (--header-height — токен в tokens.css). Когда hero с фото лежит прямо
+     под шапкой, занимает весь вьюпорт (правило ниже).
      Фолбэки: vh для старых браузеров → svh → dvh (актуальная высота с панелями мобильных) */
   min-height: calc(100vh - var(--header-height, 76px));
   min-height: calc(100svh - var(--header-height, 76px));
@@ -278,6 +280,16 @@ const ctaOrbIcon = computed(() => {
   color: var(--h-text);
   font-family: var(--font-display);
   overflow: hidden;
+}
+
+/* Под шапкой: когда hero с фото — первый блок страницы, шапка выходит из
+   потока и ложится на него прозрачной (AppHeader.vue; признак — data-first
+   на обёртке первого блока от PageSections). Hero занимает весь вьюпорт
+   от верха страницы. Браузеры без :has остаются с шапкой над блоком */
+:global(.app-shell:has([data-first] > .hero--photo) .hero) {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
 }
 
 .hero--photo {
@@ -321,6 +333,17 @@ const ctaOrbIcon = computed(() => {
   pointer-events: none;
 }
 
+/* Завеса под шапкой, когда та лежит на hero (условие — как у правила
+   для .hero выше): верх у фото бывает светлым (потолок, стены), и кремовые
+   пункты меню на нём не читаются. Плавное затемнение от верха экрана */
+:global(.app-shell:has([data-first] > .hero--photo) .hero-shade::before) {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42%;
+  background: linear-gradient(to bottom, rgba(24, 18, 13, 0.74), rgba(24, 18, 13, 0));
+}
+
 /* ---------- контент: компактная группа по центру вертикали ---------- */
 .hero-container {
   position: relative;
@@ -333,7 +356,7 @@ const ctaOrbIcon = computed(() => {
   flex-direction: column;
   justify-content: center;
   flex: 1 1 auto;
-  padding-top: clamp(5rem, 10vh, 7rem); /* место под sticky-шапку */
+  padding-top: clamp(5rem, 10vh, 7rem); /* место под шапку: на главной она лежит поверх hero */
   padding-bottom: 1.25rem;
 }
 
@@ -406,7 +429,7 @@ const ctaOrbIcon = computed(() => {
   white-space: nowrap;
 }
 
-/* ---------- низ секции: описание и CTA примыкают к группе ---------- */
+/* ---------- низ секции ---------- */
 .hero-foot {
   display: flex;
   align-items: flex-end;
@@ -415,19 +438,28 @@ const ctaOrbIcon = computed(() => {
   margin-top: clamp(1.5rem, 4vh, 2.75rem);
 }
 
+/* CTA у левого края блока, описание — у правого: блок занимает всю ширину,
+   свободное место остаётся между ними. Фиксированная ширина блока вместо
+   flex-grow на телефоне уводила описание за край экрана */
 .hero-foot-main {
   display: flex;
-  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: space-between;
   align-items: flex-start;
   gap: 1.75rem;
-  max-width: 34rem;
 }
 
+/* Описание прижато к правому краю — по одной линии с «© 2026» и концом
+   линии над ним. Ширина полосы — на две строки; balance выравнивает
+   строки, чтобы на третьей не оставалось одиночного слова */
 .hero-description {
+  max-width: 36rem;
   margin: 0;
   font-size: clamp(1.125rem, 1.8vw, 1.5rem);
   line-height: 1.35;
   letter-spacing: -0.01em;
+  text-align: right;
+  text-wrap: balance;
   color: currentColor;
 }
 
@@ -437,6 +469,10 @@ const ctaOrbIcon = computed(() => {
    вариантов дублируем здесь из main.css, layered-глобальные классы
    (.btn-pill, .btn-pill-light) утилитами перекрываются ---------- */
 .hero-cta {
+  /* не сжимается — подпись не рвётся на две строки: тесно бывает описанию,
+     оно и ужмётся */
+  flex: none;
+
   min-height: 4.25rem;
   gap: 1rem;
   padding: 0.625rem 0.625rem 0.625rem 1.75rem;
@@ -510,6 +546,19 @@ const ctaOrbIcon = computed(() => {
   .hero-foot {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Телефон: рядом кнопка и описание не помещаются — кнопка над описанием,
+   во всю ширину */
+@media (max-width: 767px) {
+  .hero-foot-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero-description {
+    text-align: left;
   }
 }
 </style>

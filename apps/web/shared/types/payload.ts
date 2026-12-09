@@ -378,6 +378,71 @@ export interface Page {
             blockType: 'process-steps';
           }
         | {
+            title: string;
+            description?: string | null;
+            cta?: {
+              enabled?: boolean | null;
+              label?: string | null;
+              /**
+               * Относительный путь (/start), якорь (#pricing) или HTTPS-адрес
+               */
+              href?: string | null;
+              newTab?: boolean | null;
+              icon?: ('arrow-up-right' | 'arrow-right' | 'none') | null;
+              variant?: ('accent' | 'dark' | 'outline') | null;
+            };
+            /**
+             * Выбранные кадры идут в ленте в этом порядке. Если пусто — лента собирается из обложек избранных проектов (галочка featured у проекта).
+             */
+            items?:
+              | {
+                  /**
+                   * Вертикальный кадр от 800 px по высоте; на сайте показывается в пропорции 4:5
+                   */
+                  image: number | Media;
+                  /**
+                   * Описание для скринридеров и поиска по картинкам
+                   */
+                  alt?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Работает только в авто-режиме: сколько обложек избранных проектов взять в ленту
+             */
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'about-ribbon';
+          }
+        | {
+            /**
+             * На широком экране — четыре карточки в ряд, остальные переносятся.
+             */
+            items?:
+              | {
+                  value: number;
+                  /**
+                   * Напр. «>», «~». На сайте — тем же кеглем, что и число
+                   */
+                  prefix?: string | null;
+                  /**
+                   * Напр. «+», «%». На сайте — тем же кеглем, что и число
+                   */
+                  suffix?: string | null;
+                  /**
+                   * Напр. «лет», «проектов» — мелким шрифтом справа сверху от числа
+                   */
+                  unit?: string | null;
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'achievements';
+          }
+        | {
             eyebrow?: string | null;
             title: string;
             items?:
@@ -1150,6 +1215,48 @@ export interface PagesSelect<T extends boolean = true> {
                     duration?: T;
                     image?: T;
                     sketch?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        'about-ribbon'?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              cta?:
+                | T
+                | {
+                    enabled?: T;
+                    label?: T;
+                    href?: T;
+                    newTab?: T;
+                    icon?: T;
+                    variant?: T;
+                  };
+              items?:
+                | T
+                | {
+                    image?: T;
+                    alt?: T;
+                    id?: T;
+                  };
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+        achievements?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    prefix?: T;
+                    suffix?: T;
+                    unit?: T;
+                    label?: T;
                     id?: T;
                   };
               id?: T;

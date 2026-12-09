@@ -373,9 +373,9 @@ async function onSubmit() {
  * ========================================================= */
 .cf {
   position: relative;
-  /* Зона sticky-шапки — как у полноэкранных глав: по якорю #contact-form
-     панель встаёт под шапкой, а не за ней */
-  padding-top: calc(var(--header-height, 76px) + clamp(1.25rem, 3vh, 2.5rem));
+  /* Отступы — как у полноэкранных глав: по якорю #contact-form панель
+     встаёт у верха экрана */
+  padding-top: clamp(1.25rem, 3vh, 2.5rem);
   padding-bottom: clamp(1.25rem, 3vh, 2.5rem);
   color: var(--color-ink);
 }
@@ -855,7 +855,7 @@ async function onSubmit() {
    Форма ужата так, чтобы кнопка и микрокопия оставались на первом экране */
 @media (min-width: 1024px) and (max-height: 820px) {
   .cf {
-    padding-top: calc(var(--header-height, 76px) + 0.75rem);
+    padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
   .cf-offer-media {

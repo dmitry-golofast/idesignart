@@ -5,7 +5,9 @@ const { data: settings } = useSettings()
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <!-- app-shell — корень, к которому привязана шапка, когда лежит поверх
+       фото-hero первого экрана (AppHeader.vue, HeroSection.vue) -->
+  <div class="app-shell relative flex min-h-screen flex-col">
     <AppHeader :settings="settings" />
     <main class="flex-1">
       <slot />

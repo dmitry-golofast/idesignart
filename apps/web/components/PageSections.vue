@@ -17,14 +17,14 @@ const props = defineProps<{
   sections: PageSection[]
 }>()
 
-// Блоки, которые сами оставляют зону под sticky-шапку в собственном
-// padding-top (полноэкранные блоки и форма заявки). При хеш-навигации их
-// не нужно дополнительно опускать — иначе блок встаёт на scroll-mt ниже
-// верха экрана, и его низ уходит за экран
+// Блоки с собственным верхним отступом (полноэкранные блоки и форма заявки).
+// При хеш-навигации их не нужно дополнительно опускать — иначе блок встаёт
+// на scroll-mt ниже верха экрана, и его низ уходит за экран
 const HEADER_PADDED_BLOCKS = new Set([
   'services-grid',
   'portfolio-grid',
   'process-steps',
+  'about-ribbon',
   'contact-form',
 ])
 
@@ -49,6 +49,8 @@ const AboutHero = resolveComponent('BlocksAboutHero')
 const ServicesGrid = resolveComponent('BlocksServicesGrid')
 const PortfolioShowcase = resolveComponent('BlocksPortfolioShowcase')
 const ProcessSteps = resolveComponent('BlocksProcessSteps')
+const AboutRibbon = resolveComponent('BlocksAboutRibbon')
+const Achievements = resolveComponent('BlocksAchievements')
 const TestimonialsSection = resolveComponent('BlocksTestimonialsSection')
 const ContentSection = resolveComponent('BlocksContentSection')
 const CtaBanner = resolveComponent('BlocksCtaBanner')
@@ -60,6 +62,8 @@ const blockMap: Record<string, any> = {
   'services-grid': ServicesGrid,
   'portfolio-grid': PortfolioShowcase,
   'process-steps': ProcessSteps,
+  'about-ribbon': AboutRibbon,
+  'achievements': Achievements,
   'testimonials': TestimonialsSection,
   'content': ContentSection,
   'cta-banner': CtaBanner,
@@ -71,13 +75,17 @@ const isDev = import.meta.dev
 
 <template>
   <!-- Каждому блоку — якорь по blockType (#portfolio-grid, #contact-form, …);
-       scroll-mt компенсирует sticky-шапку при хеш-навигации. Блокам с
-       собственной зоной под шапкой он не нужен (см. HEADER_PADDED_BLOCKS) -->
+       scroll-mt — небольшой отступ при хеш-навигации, чтобы заголовок блока
+       не лип к верху экрана (шапка не sticky — компенсировать нечего). Блокам
+       с собственным верхним отступом он не нужен (HEADER_PADDED_BLOCKS).
+       data-first на первом блоке — признак для шапки и hero: если первый
+       блок — hero с фото, шапка ложится поверх него (AppHeader, HeroSection) -->
   <div
     v-for="(section, i) in sections"
     :id="section.blockType"
     :key="section.id ?? `${section.blockType}-${i}`"
-    :class="HEADER_PADDED_BLOCKS.has(section.blockType) ? 'scroll-mt-0' : 'scroll-mt-24'"
+    :data-first="i === 0 || undefined"
+    :class="HEADER_PADDED_BLOCKS.has(section.blockType) ? 'scroll-mt-0' : 'scroll-mt-5'"
   >
     <component
       :is="blockMap[section.blockType]"

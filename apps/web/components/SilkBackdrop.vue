@@ -50,9 +50,6 @@ export interface SilkRibbon {
 
 const props = defineProps<{
   layers: SilkRibbon[]
-  /** Яркость лент — множитель прозрачностей (1 — как в «Чем мы можем помочь»).
-   *  Когда ленты видны только узкими полосами, им нужно больше света */
-  intensity?: number
 }>()
 
 /** Движение по умолчанию: ход вправо-вниз с лёгким наездом */
@@ -68,8 +65,6 @@ const uid = useId()
 const BAND_STOPS = [0.14, 0.3, 0.08, 0.3, 0.12]
 
 const ribbons = computed(() => {
-  const strength = props.intensity ?? 1
-  const opacity = (base: number) => Math.round(Math.min(1, base * strength) * 100) / 100
   return props.layers.map((r) => {
     const half = r.band / 2
     const at = (k: number): [number, number] => [
@@ -88,7 +83,7 @@ const ribbons = computed(() => {
       '--silk-ts': to[2],
       '--silk-duration': `${r.duration ?? 26}s`,
       '--silk-delay': `${r.delay ?? 0.5}s`,
-      '--silk-halo': opacity(0.06),
+      '--silk-halo': 0.06,
     } as CSSProperties
     return {
       ...r,
@@ -98,8 +93,8 @@ const ribbons = computed(() => {
       /* Сдвиг блика к краю ленты — по нормали от осевой линии */
       edge: [r.normal[0] * half * 0.9, r.normal[1] * half * 0.9],
       style,
-      bandStops: BAND_STOPS.map(opacity),
-      foldOpacity: opacity(0.24),
+      bandStops: BAND_STOPS,
+      foldOpacity: 0.24,
     }
   })
 })

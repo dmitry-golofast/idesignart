@@ -185,8 +185,8 @@ const unitLabel = computed(() => {
           </section>
         </div>
 
-        <!-- Сайдбар: цена + CTA -->
-        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-28 lg:self-start">
+        <!-- Сайдбар: цена + CTA. Прилипает на 36px ниже верха экрана -->
+        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-9 lg:self-start">
           <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
             <p class="eyebrow text-(--color-ink)">Стоимость</p>
             <p
