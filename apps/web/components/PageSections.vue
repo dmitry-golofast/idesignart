@@ -51,6 +51,7 @@ const PortfolioShowcase = resolveComponent('BlocksPortfolioShowcase')
 const ProcessSteps = resolveComponent('BlocksProcessSteps')
 const AboutRibbon = resolveComponent('BlocksAboutRibbon')
 const Achievements = resolveComponent('BlocksAchievements')
+const BrandWall = resolveComponent('BlocksBrandWall')
 const TestimonialsSection = resolveComponent('BlocksTestimonialsSection')
 const ContentSection = resolveComponent('BlocksContentSection')
 const CtaBanner = resolveComponent('BlocksCtaBanner')
@@ -64,6 +65,7 @@ const blockMap: Record<string, any> = {
   'process-steps': ProcessSteps,
   'about-ribbon': AboutRibbon,
   'achievements': Achievements,
+  'brand-wall': BrandWall,
   'testimonials': TestimonialsSection,
   'content': ContentSection,
   'cta-banner': CtaBanner,

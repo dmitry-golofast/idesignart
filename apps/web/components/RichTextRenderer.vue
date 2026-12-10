@@ -8,7 +8,7 @@
  *   не тянет React в bundle.
  *
  * Поддерживаемые узлы:
- *   - paragraph, heading (h1–h4), text, link
+ *   - paragraph, heading (h1–h4), text, link, linebreak (Shift+Enter)
  *   - list (bullet/number), listitem, quote, horizontalrule
  *   - upload (image)
  *
@@ -103,6 +103,7 @@ function headingTag(tag?: string | string[]): string {
           >
             {{ child.children?.map((c) => c.text || '').join('') }}
           </a>
+          <br v-else-if="child.type === 'linebreak'" />
           <span v-else-if="child.text" :class="inlineClasses(child.format)">{{ child.text }}</span>
         </template>
       </p>
@@ -141,7 +142,8 @@ function headingTag(tag?: string | string[]): string {
       >
         <li v-for="(item, j) in node.children" :key="j">
           <template v-for="(c, k) in item.children" :key="k">
-            <span v-if="c.type === 'text'" :class="inlineClasses(c.format)">{{ c.text }}</span>
+            <p v-if="c.type === 'text'" :class="inlineClasses(c.format)">{{ c.text }}</p>
+            <RichTextRenderer v-else :content="[c]" class="space-y-0!" />
           </template>
         </li>
       </ol>

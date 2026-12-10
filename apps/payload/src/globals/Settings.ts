@@ -42,6 +42,40 @@ export const Settings: GlobalConfig = {
       ],
     },
     {
+      // Содержимое страницы /contacts: шапка (заголовок, подзаголовок,
+      // фото) и «Вопросы и ответы». Контакты для колонки слева от формы
+      // берутся из группы «Контакты» выше
+      name: 'contactsPage',
+      type: 'group',
+      label: 'Страница контактов',
+      admin: {
+        description:
+          'Шапка и «Вопросы и ответы» страницы /contacts. Пустые поля — на сайте показываются значения по умолчанию.',
+      },
+      fields: [
+        { name: 'title', type: 'text', label: 'Заголовок' },
+        { name: 'subtitle', type: 'textarea', label: 'Подзаголовок' },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Фото',
+          admin: { description: 'Кадр 16:9 на всю ширину контейнера; лишние края обрезаются.' },
+        },
+        { name: 'faqTitle', type: 'text', label: 'Заголовок блока вопросов' },
+        {
+          name: 'faq',
+          type: 'array',
+          label: 'Вопросы и ответы',
+          admin: { description: 'Пусто — показываются вопросы по умолчанию.' },
+          fields: [
+            { name: 'question', type: 'text', label: 'Вопрос', required: true },
+            { name: 'answer', type: 'textarea', label: 'Ответ', required: true },
+          ],
+        },
+      ],
+    },
+    {
       // Дефолтные title/description/OG-картинка сайта живут в группе meta,
       // которую сюда добавляет seoPlugin (globals: ['settings']) — см. payload.config.
       name: 'seoDefaults',

@@ -18,6 +18,11 @@ import * as migration_20261021_164000_settings_seo_plugin_meta from './20261021_
 import * as migration_20261022_161500_add_about_hero_block from './20261022_161500_add_about_hero_block';
 import * as migration_20261124_213000_tags_collection__posts_categories from './20261124_213000_tags_collection__posts_categories';
 import * as migration_20261209_190000_add_about_ribbon_and_achievements_blocks from './20261209_190000_add_about_ribbon_and_achievements_blocks';
+import * as migration_20261209_223000_add_brand_wall_block from './20261209_223000_add_brand_wall_block';
+import * as migration_20261209_233000_testimonials_photo_rating from './20261209_233000_testimonials_photo_rating';
+import * as migration_20261210_160000_service_hero_facts_gallery from './20261210_160000_service_hero_facts_gallery';
+import * as migration_20261210_170500_service_story_blocks from './20261210_170500_service_story_blocks';
+import * as migration_20261210_180000_settings_contacts_page from './20261210_180000_settings_contacts_page';
 
 export const migrations = [
   {
@@ -119,5 +124,30 @@ export const migrations = [
     up: migration_20261209_190000_add_about_ribbon_and_achievements_blocks.up,
     down: migration_20261209_190000_add_about_ribbon_and_achievements_blocks.down,
     name: '20261209_190000_add_about_ribbon_and_achievements_blocks',
+  },
+  {
+    up: migration_20261209_223000_add_brand_wall_block.up,
+    down: migration_20261209_223000_add_brand_wall_block.down,
+    name: '20261209_223000_add_brand_wall_block',
+  },
+  {
+    up: migration_20261209_233000_testimonials_photo_rating.up,
+    down: migration_20261209_233000_testimonials_photo_rating.down,
+    name: '20261209_233000_testimonials_photo_rating',
+  },
+  {
+    up: migration_20261210_160000_service_hero_facts_gallery.up,
+    down: migration_20261210_160000_service_hero_facts_gallery.down,
+    name: '20261210_160000_service_hero_facts_gallery',
+  },
+  {
+    up: migration_20261210_170500_service_story_blocks.up,
+    down: migration_20261210_170500_service_story_blocks.down,
+    name: '20261210_170500_service_story_blocks',
+  },
+  {
+    up: migration_20261210_180000_settings_contacts_page.up,
+    down: migration_20261210_180000_settings_contacts_page.down,
+    name: '20261210_180000_settings_contacts_page',
   },
 ];

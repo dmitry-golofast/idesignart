@@ -92,6 +92,15 @@
   .container-narrow {
     max-width: var(--container-narrow);
   }
+  /* Страница услуги (и кейса): колонка 1280 px по центру — как у референса
+     (primedecor). Описание в две колонки и карточки проектов не растягиваются
+     на широких экранах, а строка текста остаётся читаемой */
+  .container-article {
+    width: 100%;
+    max-width: 1344px;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2rem);
+  }
   .container-wide {
     max-width: var(--container-wide);
   }
@@ -246,7 +255,9 @@
     transform: translateY(1px);
   }
 
-  /* Круглая стрелка внутри пилюли (справа) */
+  /* Круглая стрелка внутри пилюли (справа). Значок — либо инлайновый <svg>,
+     либо UIcon (он рендерит иконку span-ом с CSS-маской, svg в разметке
+     нет), поэтому правила написаны под оба */
   .btn-pill-orb {
     display: inline-flex;
     align-items: center;
@@ -258,10 +269,12 @@
     color: var(--color-ink);
     flex-shrink: 0;
   }
-  .btn-pill:hover .btn-pill-orb svg {
+  .btn-pill:hover .btn-pill-orb svg,
+  .btn-pill:hover .btn-pill-orb .iconify {
     transform: translate(2px, -2px);
   }
-  .btn-pill-orb svg {
+  .btn-pill-orb svg,
+  .btn-pill-orb .iconify {
     width: 0.875rem;
     height: 0.875rem;
     transition: transform var(--duration-base) var(--ease-premium);

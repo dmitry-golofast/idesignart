@@ -1,86 +1,116 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { Media } from '#shared/types/payload'
+
+/**
+ * /contacts — страница контактов.
+ *
+ * Оформление — по странице контактов на референсе (primedecor.framer.website,
+ * /contact): шапка с крупным заголовком и фото → колонка контактов и форма
+ * с двумя вкладками → «Вопросы и ответы» на тёмном фоне.
+ *
+ * Заголовок, подзаголовок, фото и вопросы — из CMS
+ * (Настройки → «Страница контактов»). Пока поля пустые, показываются
+ * значения по умолчанию из этого файла: страница собрана сразу, без
+ * наполнения в админке. Контакты для колонки слева от формы — из группы
+ * «Контакты» того же глобала.
+ */
+
+/* Тексты по умолчанию. Ответы — о процессе студии в том виде, в каком он
+   опубликован в блоке «Как мы работаем»: брифинг и концепция →
+   3D-визуализация → рабочая документация и смета → авторский надзор */
+const DEFAULTS = {
+  title: 'Свяжитесь с нами',
+  subtitle: 'Расскажите о своём проекте — и мы воплотим ваши идеи в жизнь.',
+  faqTitle: 'Вопросы и ответы',
+  faq: [
+    {
+      question: 'С чего начинается работа над проектом?',
+      answer:
+        'С брифинга: разбираем задачи, образ жизни и референсы, затем формируем концепцию и планировочное решение. К визуализации переходим после того, как концепция согласована.',
+    },
+    {
+      question: 'Можно ли работать полностью удалённо?',
+      answer:
+        'Да. Мы работаем и в городе, и удалённо: обсуждения и согласования проходят онлайн, материалы вы получаете в электронном виде. Авторский надзор на объекте подключается по договорённости.',
+    },
+    {
+      question: 'Сколько времени занимает проект?',
+      answer:
+        'Срок зависит от площади и состава работ. После брифинга мы фиксируем этапы и сроки — и держим их до сдачи объекта.',
+    },
+    {
+      question: 'Можно ли сохранить существующую мебель?',
+      answer:
+        'Да. Расскажите на брифинге, что хотите оставить: эти предметы учтём в планировке и концепции.',
+    },
+    {
+      question: 'Что входит в стоимость?',
+      answer:
+        'Состав зависит от задачи: концепция и планировка, 3D-визуализация, рабочая документация со сметой, авторский надзор. Точную смету составляем после брифинга и фиксируем в договоре.',
+    },
+    {
+      question: 'Что делать, если бюджет ограничен?',
+      answer:
+        'Скажите о бюджете на брифинге. Предложим решения по силам вашей сумме и разложим смету по позициям — чтобы не было неожиданностей.',
+    },
+  ],
+}
+
+const { data: settings } = useSettings()
+
+const text = (value: unknown, fallback: string) =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+
+const page = computed(() => settings.value?.contactsPage)
+
+const title = computed(() => text(page.value?.title, DEFAULTS.title))
+const subtitle = computed(() => text(page.value?.subtitle, DEFAULTS.subtitle))
+const faqTitle = computed(() => text(page.value?.faqTitle, DEFAULTS.faqTitle))
+
+// Фото шапки. Глобал запрашивается с depth=1 — связь развёрнута в объект
+// медиа; пока фото не выбрано, компонент показывает статичный кадр
+const heroImage = computed<Media | null>(() => populated(page.value?.image))
+
+// Показывается только вопрос с ответом: пустой пункт, оставленный
+// редактором, на сайт не попадает. Заполненных нет — вопросы по умолчанию
+const faqItems = computed(() => {
+  const items = (page.value?.faq ?? []).filter(
+    item => item.question?.trim() && item.answer?.trim(),
+  )
+  return items.length ? items : DEFAULTS.faq
+})
 
 useSeo({
   title: 'Контакты — idesignart',
-  description: 'Свяжитесь со студией дизайна и визуализации. WhatsApp, Telegram, телефон, email.',
+  description:
+    'Свяжитесь со студией дизайна и визуализации: телефон, email, мессенджеры и форма заявки.',
 })
-
-const { data: settings } = useSettings()
-const contacts = computed(() => settings.value?.contacts || {})
-const config = useRuntimeConfig()
-
-const whatsappUrl = computed(() =>
-  contacts.value.whatsapp ? `https://wa.me/${contacts.value.whatsapp}` : '',
-)
-const telegramUrl = computed(() =>
-  contacts.value.telegram ? `https://t.me/${contacts.value.telegram}` : '',
-)
 </script>
 
 <template>
-  <div>
-    <section class="bg-surface pt-32">
-      <div class="container-app pb-8">
-        <p class="eyebrow">Контакты</p>
-        <h1 class="page-title mt-3">Свяжитесь с нами</h1>
-        <p class="mt-4 max-w-xl text-lg text-ink-muted">
-          Выберите удобный способ — ответим в течение рабочего дня.
-        </p>
-
-        <!-- Быстрые контакты -->
-        <div class="mt-8 flex flex-wrap gap-3">
-          <NuxtLink
-            v-if="whatsappUrl"
-            :to="whatsappUrl"
-            external
-            target="_blank"
-            class="btn-lime"
-          >
-            <UIcon name="i-lucide-message-circle" class="h-4 w-4" aria-hidden="true" />
-            WhatsApp
-          </NuxtLink>
-          <UButton
-            v-if="telegramUrl"
-            :to="telegramUrl"
-            icon="i-lucide-send"
-            color="neutral"
-            variant="outline"
-            size="lg"
-            external
-            target="_blank"
-          >
-            Telegram
-          </UButton>
-          <UButton
-            v-if="contacts.phone || config.public.phone"
-            :to="`tel:${contacts.phone || config.public.phone}`"
-            icon="i-lucide-phone"
-            color="neutral"
-            variant="outline"
-            size="lg"
-          >
-            {{ contacts.phone || config.public.phone }}
-          </UButton>
-          <UButton
-            v-if="contacts.email || config.public.email"
-            :to="`mailto:${contacts.email || config.public.email}`"
-            icon="i-lucide-mail"
-            color="neutral"
-            variant="outline"
-            size="lg"
-          >
-            {{ contacts.email || config.public.email }}
-          </UButton>
-        </div>
-      </div>
-    </section>
-
-    <!-- Форма -->
-    <BlocksContactForm
-      eyebrow="Заявка"
-      title="Или оставьте заявку"
-      source="contacts-page"
+  <div class="ct">
+    <ContactsHero
+      :title="title"
+      :subtitle="subtitle"
+      :image="heroImage"
+    />
+    <ContactsForm :contacts="settings?.contacts" />
+    <ContactsFaq
+      :title="faqTitle"
+      :items="faqItems"
     />
   </div>
 </template>
+
+<style scoped>
+.ct {
+  /* Приглушённый текст страницы. ink-muted даёт 4.2:1 на креме — ниже AA
+     4.5:1, поэтому мешаем его с ink: выходит 5.2:1 (как на странице услуги) */
+  --ct-muted: color-mix(in srgb, var(--color-ink-muted) 82%, var(--color-ink));
+
+  /* Длинные строки без пробелов (email, адрес) переносятся, а не растягивают
+     колонку */
+  overflow-wrap: anywhere;
+}
+</style>

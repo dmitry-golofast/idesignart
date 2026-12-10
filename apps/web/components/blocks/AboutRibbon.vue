@@ -470,7 +470,6 @@ onBeforeUnmount(() => {
   max-width: 30em;
   margin: 0;
   font-size: clamp(1.25rem, 2.2vw, 2.5rem);
-  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: pretty;

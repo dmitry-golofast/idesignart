@@ -7,11 +7,11 @@ import type { SilkRibbon } from '~/components/SilkBackdrop.vue'
  * ProcessSteps — «Как мы работаем»: аккордеон шагов на весь экран
  * (редизайн по мотивам блока «How do we work» на primedecor.framer.website).
  *
- * Над аккордеоном — обычная шапка главы (заголовок + hairline). Шапка и
- * аккордеон вместе занимают ровно один экран (как в референсе): аккордеон
- * достаётся остаток высоты под шапкой, а по ширине он стоит в контейнере,
- * на одной линии с заголовком. В общем потоке страницы: прокрутка проходит
- * его насквозь и шагов не переключает.
+ * Над аккордеоном — шапка главы: один заголовок, по центру, без линии.
+ * Шапка и аккордеон вместе занимают ровно один экран (как в референсе):
+ * аккордеон достаётся остаток высоты под шапкой, а по ширине он стоит в
+ * контейнере, на одной линии с заголовком. В общем потоке страницы:
+ * прокрутка проходит его насквозь и шагов не переключает.
  *
  * Панель активного шага раскрыта: фото шага (поле image в CMS) во всю
  * панель, крупный номер, срок, название и описание поверх нижнего
@@ -35,8 +35,8 @@ import type { SilkRibbon } from '~/components/SilkBackdrop.vue'
  *
  * На планшете и телефоне (<1024px) вместо аккордеона шаги идут слайдером
  * на готовом UCarousel из UI kit — слайд во всю ширину экрана, сверху
- * панель главы с названием и стрелками, снизу точки. Скелет и отступы —
- * как у «Наших работ» (BlocksPortfolioShowcase, .showcase).
+ * панель главы: название по центру, стрелки у правого края; снизу точки.
+ * Скелет и отступы — как у «Наших работ» (BlocksPortfolioShowcase, .showcase).
  * Данные из CMS (props.steps) или дефолтные.
  */
 
@@ -200,7 +200,6 @@ onMounted(() => {
     <div class="process-m">
       <header class="process-bar" data-reveal="fade">
         <h2 class="process-bar-title">{{ title || 'Как мы работаем' }}</h2>
-        <span class="process-bar-line" aria-hidden="true" />
         <div
           v-if="isCarousel"
           class="process-nav"
@@ -307,15 +306,13 @@ onMounted(() => {
         class="process-head"
         data-reveal
       >
-        <div class="sec-head">
-          <h2 class="sec-title">{{ title || 'Как мы работаем' }}</h2>
-          <p
-            v-if="description"
-            class="process-lead"
-          >
-            {{ description }}
-          </p>
-        </div>
+        <h2 class="sec-title">{{ title || 'Как мы работаем' }}</h2>
+        <p
+          v-if="description"
+          class="process-lead"
+        >
+          {{ description }}
+        </p>
       </div>
 
       <div class="process-scene">
@@ -461,31 +458,35 @@ onMounted(() => {
 /* Вся глава — один экран: шапка + аккордеон видны целиком, без прокрутки
    внутри главы. Высота минимальная, а не жёсткая: на низком окне аккордеон
    держит свою минимальную высоту, и глава растёт — текст шагов не режется.
-   Вертикальные отступы — как у соседних глав. Фолбэки: vh → svh → dvh */
+   Фолбэки: vh → svh → dvh */
 .process-d {
   min-height: 100vh;
   min-height: 100svh;
   min-height: 100dvh;
-  padding-bottom: clamp(1.25rem, 3vh, 2.5rem);
+  /* Поля сверху и снизу — не меньше 120px, как у «Отзывов»; на очень высоком
+     экране растут вместе с ним */
+  padding-bottom: max(7.5rem, 8vh);
 }
 
-/* Шапка главы — в контейнере */
+/* Шапка главы — в контейнере, заголовок по центру, без линии */
 .process-head {
   flex: none;
-  padding-top: clamp(1.25rem, 3vh, 2.5rem);
+  padding-top: max(7.5rem, 8vh);
+  text-align: center;
 }
 .process-lead {
   max-width: 52ch;
-  margin: 0.75rem 0 0;
+  margin: 0.75rem auto 0;
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--color-ink-muted);
 }
 
 /* Сцена — остаток экрана под шапкой, той же ширины, что и заголовок (глава
-   стоит в контейнере); от hairline её отделяет то же поле, что и заголовок
-   над линией. Не закрепляется: прокрутка проходит её насквозь, шаги листает
-   только наведение. Ниже минимальной высоты текст шагов не помещается */
+   стоит в контейнере); от заголовка её отделяет тот же отступ, что слайд от
+   заголовка у «Отзывов». Не закрепляется: прокрутка проходит её насквозь,
+   шаги листает только наведение. Ниже минимальной высоты текст шагов не
+   помещается */
 .process-scene {
   --r: clamp(16px, 1.6vw, 28px);
 
@@ -921,18 +922,25 @@ onMounted(() => {
   }
 }
 
-/* Панель главы: название, линия, стрелки */
+/* Панель главы: название по центру, стрелки — у правого края. Крайние
+   колонки равны, пока стрелкам хватает места; на узком телефоне правая
+   держит ширину стрелок, и название встаёт чуть левее центра — не наезжая
+   на них */
 .process-bar {
   position: relative;
   z-index: 40;
   flex: none;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 0.75rem;
+  column-gap: 0.75rem;
   margin-inline: var(--container-pad);
   margin-bottom: 0.625rem;
+  text-align: center;
 }
 .process-bar-title {
+  grid-column: 2;
+  grid-row: 1;
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.25rem;
@@ -942,12 +950,10 @@ onMounted(() => {
   white-space: nowrap;
   color: var(--color-ink);
 }
-.process-bar-line {
-  flex: 1 1 auto;
-  height: 1px;
-  background-color: var(--color-line);
-}
 .process-nav {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
   flex: none;
   display: flex;
   align-items: center;
@@ -983,6 +989,7 @@ onMounted(() => {
   margin: 0.625rem var(--container-pad) 0;
   font-size: 0.9375rem;
   line-height: 1.5;
+  text-align: center;
   color: var(--color-ink-muted);
 }
 

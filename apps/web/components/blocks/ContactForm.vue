@@ -55,7 +55,6 @@ if (props.source) form.source = props.source
    живёт здесь. Формулировки — те, что сайт уже даёт о работе студии */
 const AVAILABILITY = 'Мы на связи прямо сейчас'
 const CTA_LABEL = 'Записаться на консультацию'
-const MICRO_COPY = 'Бесплатно · Без обязательств · Ответим в течение рабочего дня'
 const offerPoints = [
   'Ответ в течение рабочего дня',
   'Договор и фиксированная смета',
@@ -340,8 +339,6 @@ async function onSubmit() {
                   </svg>
                 </span>
               </button>
-              <p class="cf-micro">{{ MICRO_COPY }}</p>
-
               <!-- Альтернативные каналы: у кого нет времени на форму -->
               <div v-if="hasAltContacts" class="cf-alt">
                 <span>Удобнее написать или позвонить?</span>

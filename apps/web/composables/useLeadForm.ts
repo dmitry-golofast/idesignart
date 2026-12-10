@@ -5,7 +5,10 @@ import { z } from 'zod'
  * useLeadForm — отправка заявки в Payload (коллекция `leads`).
  *
  * Валидация через zod, состояние pending/success/error.
- * Используется в ContactForm, PricingCalculator, LeadMagnet.
+ * validate — та же проверка без отправки: нужна форме, у которой есть
+ * собственные условия (обязательный телефон), чтобы показать все ошибки
+ * за один раз, а не после того, как выполнены её собственные.
+ * Используется в ContactForm (блок заявки) и ContactsForm (страница /contacts).
  */
 
 const leadSchema = z.object({
@@ -62,17 +65,26 @@ export function useLeadForm() {
     errors.value = {}
   }
 
-  async function submit() {
-    pending.value = true
-    error.value = null
+  /** Проверить форму по схеме, заполнить errors и вернуть проверенные
+   *  данные. null — есть ошибки. Отправка уходит с теми же данными */
+  function validate() {
     errors.value = {}
 
     const parsed = leadSchema.safeParse(form)
-    if (!parsed.success) {
-      parsed.error.issues.forEach((issue) => {
-        const key = issue.path[0]?.toString() ?? '_'
-        errors.value[key] = issue.message
-      })
+    if (parsed.success) return parsed.data
+    parsed.error.issues.forEach((issue) => {
+      const key = issue.path[0]?.toString() ?? '_'
+      errors.value[key] = issue.message
+    })
+    return null
+  }
+
+  async function submit() {
+    pending.value = true
+    error.value = null
+
+    const data = validate()
+    if (!data) {
       pending.value = false
       return false
     }
@@ -81,21 +93,21 @@ export function useLeadForm() {
       await $fetch(`${base}/api/leads`, {
         method: 'POST',
         body: {
-          name: parsed.data.name,
+          name: data.name,
           contact: {
-            email: parsed.data.email || undefined,
-            phone: parsed.data.phone || undefined,
+            email: data.email || undefined,
+            phone: data.phone || undefined,
           },
-          service: parsed.data.service || undefined,
+          service: data.service || undefined,
           projectDetails: {
-            propertyType: parsed.data.propertyType || undefined,
-            area: parsed.data.area || undefined,
-            budget: parsed.data.budget || undefined,
-            timeline: parsed.data.timeline || undefined,
+            propertyType: data.propertyType || undefined,
+            area: data.area || undefined,
+            budget: data.budget || undefined,
+            timeline: data.timeline || undefined,
           },
-          message: parsed.data.message,
-          source: parsed.data.source,
-          consent: parsed.data.consent,
+          message: data.message,
+          source: data.source,
+          consent: data.consent,
         },
       })
       success.value = true
@@ -108,5 +120,5 @@ export function useLeadForm() {
     }
   }
 
-  return { form, pending, success, error, errors, submit, reset }
+  return { form, pending, success, error, errors, submit, reset, validate }
 }

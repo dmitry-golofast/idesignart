@@ -67,26 +67,85 @@ export const Services: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
     },
+    // ===== Строка полей под фото в хиро =====
+    // Как строка Client / Location / Service / … на референсе (primedecor):
+    // подпись сверху, значение под ней, шесть колонок в одну строку
     {
-      name: 'painPoints',
-      type: 'array',
-      label: 'Боли клиента',
-      admin: { description: 'Что беспокоит клиента → снимаем возражения.' },
-      fields: [{ name: 'point', type: 'text', required: true }],
-    },
-    {
-      name: 'deliverables',
-      type: 'array',
-      label: 'Что входит',
+      name: 'heroFacts',
+      type: 'group',
+      label: 'Поля под фото',
+      admin: {
+        description:
+          'Строка полей под фото в хиро страницы. Показываются только заполненные.',
+      },
       fields: [
-        { name: 'item', type: 'text', required: true },
-        { name: 'description', type: 'textarea' },
+        { name: 'client', type: 'text', label: 'Клиент' },
+        { name: 'location', type: 'text', label: 'Локация' },
+        {
+          name: 'service',
+          type: 'text',
+          label: 'Услуга',
+          admin: { description: 'Пусто — подставляется название услуги.' },
+        },
+        { name: 'projectType', type: 'text', label: 'Тип проекта' },
+        { name: 'year', type: 'text', label: 'Год реализации' },
+        { name: 'budget', type: 'text', label: 'Бюджет' },
       ],
     },
+    // ===== Коллекция картинок =====
+    // Сетка фотографий и визуализаций с общим заголовком — на месте
+    // Before / After у референса
     {
-      name: 'body',
-      type: 'richText',
-      label: 'Подробное описание',
+      name: 'galleryTitle',
+      type: 'text',
+      label: 'Заголовок коллекции картинок',
+      defaultValue: 'Примеры работ',
+    },
+    {
+      name: 'gallery',
+      type: 'array',
+      label: 'Коллекция картинок',
+      admin: { description: 'Фотографии и визуализации по услуге — сеткой под описанием.' },
+      fields: [
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          required: true,
+        },
+        {
+          name: 'caption',
+          type: 'text',
+          label: 'Подпись',
+        },
+      ],
+    },
+    // ===== Описание услуги =====
+    // Шесть необязательных блоков — как описание проекта у референса
+    // (primedecor): Overview / The Challenge / Our Solution / Key Features /
+    // The Result / Client Feedback. На странице идут в две колонки; пустые
+    // не показываются
+    {
+      name: 'story',
+      type: 'group',
+      label: 'Описание услуги',
+      admin: {
+        description:
+          'Шесть блоков описания. Заполняйте нужные — пустые на странице не показываются.',
+      },
+      fields: [
+        { name: 'overview', type: 'richText', label: 'Обзор' },
+        { name: 'challenge', type: 'richText', label: 'Задача' },
+        { name: 'solution', type: 'richText', label: 'Наше решение' },
+        { name: 'features', type: 'richText', label: 'Ключевые особенности' },
+        { name: 'result', type: 'richText', label: 'Результат' },
+        {
+          name: 'feedback',
+          type: 'richText',
+          label: 'Отзыв клиента',
+          admin: { description: 'Показывается курсивом, как цитата.' },
+        },
+      ],
     },
     {
       name: 'pricing',
@@ -114,19 +173,6 @@ export const Services: CollectionConfig = {
           type: 'text',
           label: 'Примечание',
         },
-      ],
-    },
-    {
-      name: 'faqs',
-      type: 'array',
-      label: 'FAQ',
-      admin: {
-        description:
-          'Вопросы → микроразметка FAQPage = расширенный сниппет в Google.',
-      },
-      fields: [
-        { name: 'question', type: 'text', required: true },
-        { name: 'answer', type: 'textarea', required: true },
       ],
     },
     {

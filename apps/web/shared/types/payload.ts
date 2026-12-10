@@ -443,13 +443,53 @@ export interface Page {
             blockType: 'achievements';
           }
         | {
+            title: string;
+            /**
+             * Соседние строки едут в противоположные стороны. Логотипы раскладываются по строкам по порядку, слева направо.
+             */
+            rows?: number | null;
+            /**
+             * Пусто — базовый набор популярных брендов. Свои логотипы показываются в один цвет: нужен PNG или WebP с прозрачным фоном, без полей.
+             */
+            items?:
+              | {
+                  /**
+                   * Горизонтальный логотип с прозрачным фоном, от 400 px по ширине
+                   */
+                  image: number | Media;
+                  /**
+                   * Для скринридеров и поиска по картинкам
+                   */
+                  name: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'brand-wall';
+          }
+        | {
+            /**
+             * Мелкая строка в скобках над заголовком
+             */
             eyebrow?: string | null;
             title: string;
+            /**
+             * Каждый отзыв — один слайд. Слайды идут по порядку.
+             */
             items?:
               | {
                   quote: string;
                   author: string;
                   role?: string | null;
+                  /**
+                   * Портрет клиента или фото проекта. На десктопе стоит справа от цитаты, на телефоне — миниатюра у имени. Лучше вертикальный кадр 3:4 без полей.
+                   */
+                  photo?: (number | null) | Media;
+                  /**
+                   * От 1 до 5 звёзд под цитатой. 0 — звёзд не показывать.
+                   */
+                  rating?: number | null;
                   id?: string | null;
                 }[]
               | null;
@@ -674,51 +714,133 @@ export interface Service {
   heroSubheadline?: string | null;
   heroImage?: (number | null) | Media;
   /**
-   * Что беспокоит клиента → снимаем возражения.
+   * Строка полей под фото в хиро страницы. Показываются только заполненные.
    */
-  painPoints?:
+  heroFacts?: {
+    client?: string | null;
+    location?: string | null;
+    /**
+     * Пусто — подставляется название услуги.
+     */
+    service?: string | null;
+    projectType?: string | null;
+    year?: string | null;
+    budget?: string | null;
+  };
+  galleryTitle?: string | null;
+  /**
+   * Фотографии и визуализации по услуге — сеткой под описанием.
+   */
+  gallery?:
     | {
-        point: string;
+        image: number | Media;
+        caption?: string | null;
         id?: string | null;
       }[]
     | null;
-  deliverables?:
-    | {
-        item: string;
-        description?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
+  /**
+   * Шесть блоков описания. Заполняйте нужные — пустые на странице не показываются.
+   */
+  story?: {
+    overview?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
         version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+      };
+      [k: string]: unknown;
+    } | null;
+    challenge?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    solution?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    features?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    result?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Показывается курсивом, как цитата.
+     */
+    feedback?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
   pricing?: {
     priceFrom?: number | null;
     unit?: ('sqm' | 'project' | 'hour' | 'render') | null;
     note?: string | null;
   };
-  /**
-   * Вопросы → микроразметка FAQPage = расширенный сниппет в Google.
-   */
-  faqs?:
-    | {
-        question: string;
-        answer: string;
-        id?: string | null;
-      }[]
-    | null;
   /**
    * Кейсы по этой услуге.
    */
@@ -1262,6 +1384,21 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        'brand-wall'?:
+          | T
+          | {
+              title?: T;
+              rows?: T;
+              items?:
+                | T
+                | {
+                    image?: T;
+                    name?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         testimonials?:
           | T
           | {
@@ -1273,6 +1410,8 @@ export interface PagesSelect<T extends boolean = true> {
                     quote?: T;
                     author?: T;
                     role?: T;
+                    photo?: T;
+                    rating?: T;
                     id?: T;
                   };
               id?: T;
@@ -1390,33 +1529,40 @@ export interface ServicesSelect<T extends boolean = true> {
   heroHeadline?: T;
   heroSubheadline?: T;
   heroImage?: T;
-  painPoints?:
+  heroFacts?:
     | T
     | {
-        point?: T;
-        id?: T;
+        client?: T;
+        location?: T;
+        service?: T;
+        projectType?: T;
+        year?: T;
+        budget?: T;
       };
-  deliverables?:
+  galleryTitle?: T;
+  gallery?:
     | T
     | {
-        item?: T;
-        description?: T;
+        image?: T;
+        caption?: T;
         id?: T;
       };
-  body?: T;
+  story?:
+    | T
+    | {
+        overview?: T;
+        challenge?: T;
+        solution?: T;
+        features?: T;
+        result?: T;
+        feedback?: T;
+      };
   pricing?:
     | T
     | {
         priceFrom?: T;
         unit?: T;
         note?: T;
-      };
-  faqs?:
-    | T
-    | {
-        question?: T;
-        answer?: T;
-        id?: T;
       };
   relatedProjects?: T;
   order?: T;
@@ -1631,6 +1777,28 @@ export interface Setting {
      */
     mapEmbed?: string | null;
   };
+  /**
+   * Шапка и «Вопросы и ответы» страницы /contacts. Пустые поля — на сайте показываются значения по умолчанию.
+   */
+  contactsPage?: {
+    title?: string | null;
+    subtitle?: string | null;
+    /**
+     * Кадр 16:9 на всю ширину контейнера; лишние края обрезаются.
+     */
+    image?: (number | null) | Media;
+    faqTitle?: string | null;
+    /**
+     * Пусто — показываются вопросы по умолчанию.
+     */
+    faq?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   seoDefaults?: {
     /**
      * Код Google Search Console (google-site-verification)
@@ -1714,6 +1882,21 @@ export interface SettingsSelect<T extends boolean = true> {
         instagram?: T;
         address?: T;
         mapEmbed?: T;
+      };
+  contactsPage?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        image?: T;
+        faqTitle?: T;
+        faq?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
       };
   seoDefaults?:
     | T

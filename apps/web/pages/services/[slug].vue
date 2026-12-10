@@ -4,8 +4,10 @@ import type { Service } from '#shared/types/payload'
 
 /**
  * /services/[slug] — посадочная страница услуги.
- * Структура по REFERENCES_AND_STRATEGY.md п. 3.3:
- * Hero → Боли → Решение → Портфолио по услуге → FAQ → CTA
+ *
+ * Оформление — по странице проекта на референсе (primedecor.framer.website):
+ * хиро с фото и строкой полей под ним → описание из шести блоков в две
+ * колонки → коллекция картинок → стоимость и заявка → «Другие проекты».
  */
 const route = useRoute()
 const slug = route.params.slug as string
@@ -38,53 +40,60 @@ useSeo({
   type: 'website',
 })
 
-// FAQ → JSON-LD микроразметка
-const faqJsonLd = computed(() => {
-  if (!service.value.faqs?.length) return null
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    'mainEntity': service.value.faqs.map(f => ({
-      '@type': 'Question',
-      'name': f.question,
-      'acceptedAnswer': { '@type': 'Answer', 'text': f.answer },
-    })),
-  }
+const headingId = useId()
+
+/* ---------- строка полей под фото в хиро ---------- */
+// Показываются только заполненные; «Услуга» без своего значения — название
+// услуги
+const facts = computed(() => {
+  const f = service.value.heroFacts
+  const all = [
+    { label: 'Клиент', value: f?.client },
+    { label: 'Локация', value: f?.location },
+    { label: 'Услуга', value: f?.service || service.value.title },
+    { label: 'Тип проекта', value: f?.projectType },
+    { label: 'Год реализации', value: f?.year },
+    { label: 'Бюджет', value: f?.budget },
+  ]
+  return all.flatMap(({ label, value }) => {
+    const text = (value ?? '').trim()
+    return text ? [{ label, value: text }] : []
+  })
 })
 
-// JSON-LD отдаём через <head> — разметка попадает и в серверный HTML.
-// В шаблоне для этого использовался <Script>, но Nuxt такой компонент не
-// регистрирует («Failed to resolve component: Script»), а v-html с объектом
-// записывал в тег «[object Object]»
-useHead(() => ({
-  script: faqJsonLd.value
-    ? [{ key: 'faq-json-ld', type: 'application/ld+json', innerHTML: jsonLd(faqJsonLd.value) }]
-    : [],
-}))
+/* ---------- описание услуги ---------- */
+// Шесть блоков группы «Описание услуги» — как описание проекта у референса
+// (Overview, The Challenge, Our Solution, Key Features, The Result, Client
+// Feedback). Показываются только заполненные
+type StoryKey = 'overview' | 'challenge' | 'solution' | 'features' | 'result' | 'feedback'
+const STORY_BLOCKS: { key: StoryKey, heading: string }[] = [
+  { key: 'overview', heading: 'Обзор' },
+  { key: 'challenge', heading: 'Задача' },
+  { key: 'solution', heading: 'Наше решение' },
+  { key: 'features', heading: 'Ключевые особенности' },
+  { key: 'result', heading: 'Результат' },
+  { key: 'feedback', heading: 'Отзыв клиента' },
+]
 
-const config = useRuntimeConfig()
-const payloadBase = config.public.payloadApiUrl as string
-const heroImg = computed(() => {
-  const url = heroImage.value?.url
-  if (!url) return ''
-  return url.startsWith('http') ? url : `${payloadBase}${url}`
-})
-
-// FAQ для аккордеона UI kit: label/content/value — поля элемента UAccordion
-const faqItems = computed(() =>
-  (service.value.faqs ?? []).map((f, i) => ({ label: f.question, content: f.answer, value: String(i) })),
-)
-// Подпись и ответ аккордеона крупнее дефолтных 14px — читаются как основной текст
-// страницы; ответ — тёмным (ink-muted даёт контраст 4.2:1 на фоне страницы).
-// Каждый вопрос — карточка на подложке: с одними линиями снизу (дефолт темы)
-// аккордеон сливался с фоном страницы
-const accordionUi = {
-  item: 'mb-3 rounded-lg border border-line bg-surface px-6 last:mb-0 last:border-b',
-  trigger: 'py-4 text-base font-semibold text-(--color-ink) lg:text-lg',
-  body: 'pb-5 text-base leading-[1.65] text-(--color-ink)',
-  trailingIcon: 'size-5 text-(--color-ink)',
+// В форматированном тексте есть хоть одна буква: пустой абзац, который
+// оставляет редактор, заполненным блоком не считается. Значение поля —
+// состояние редактора, узлы лежат в root.children
+const richHasText = (value: unknown): boolean => {
+  const node = value as { text?: unknown, children?: unknown[], root?: unknown } | null | undefined
+  if (!node || typeof node !== 'object') return false
+  if (typeof node.text === 'string' && node.text.trim()) return true
+  if (node.root) return richHasText(node.root)
+  return (node.children ?? []).some(richHasText)
 }
 
+const storyBlocks = computed(() =>
+  STORY_BLOCKS.flatMap(({ key, heading }) => {
+    const content = service.value.story?.[key]
+    return richHasText(content) ? [{ key, heading, content }] : []
+  }),
+)
+
+/* ---------- стоимость ---------- */
 const priceLabel = computed(() =>
   service.value.pricing?.priceFrom
     ? new Intl.NumberFormat('ru-RU').format(service.value.pricing.priceFrom)
@@ -97,125 +106,283 @@ const unitLabel = computed(() => {
 </script>
 
 <template>
-  <article>
-    <!-- Hero -->
-    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-(--color-ink) pt-24">
-      <NuxtImg
-        v-if="heroImg"
-        :src="heroImg"
-        :alt="service.heroHeadline"
-        class="absolute inset-0 h-full w-full object-cover opacity-60"
-        sizes="lg:100vw 2xl:100vw 100vw"
-        format="webp,avif"
-        preload
-      />
-      <div class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
-      <!-- Цвет задаётся на самих заголовках: глобальное правило h1–h4 в main.css
-           (color: var(--color-ink)) не даёт унаследовать светлый цвет контейнера -->
-      <div class="container-app relative z-10 pb-16 text-(--color-canvas)">
-        <h1 class="max-w-3xl font-display text-h1 text-(--color-canvas)">
-          {{ service.heroHeadline || service.title }}
-        </h1>
-        <p v-if="service.heroSubheadline" class="mt-4 max-w-xl text-lg text-(--color-canvas)/80">
-          {{ service.heroSubheadline }}
-        </p>
+  <article class="svc">
+    <!-- Хиро: заголовок, подзаголовок, фото и строка полей под ним -->
+    <ServicesHero
+      :title="service.heroHeadline || service.title"
+      :subtitle="service.heroSubheadline"
+      :image="heroImage"
+      :facts="facts"
+    />
+
+    <!-- Описание услуги: шесть блоков в две колонки -->
+    <section
+      v-if="storyBlocks.length"
+      class="story container-article"
+      aria-label="Об услуге"
+    >
+      <div class="story-grid">
+        <section
+          v-for="(block, i) in storyBlocks"
+          :key="block.key"
+          class="story-cell"
+          :class="{ 'story-cell--feedback': block.key === 'feedback' }"
+          :aria-labelledby="`${headingId}-${block.key}`"
+          data-reveal
+          :style="{ '--reveal-delay': `${(i % 2) * 90}ms` }"
+        >
+          <h2
+            :id="`${headingId}-${block.key}`"
+            class="story-heading"
+          >
+            {{ block.heading }}
+          </h2>
+          <RichTextRenderer
+            :content="block.content"
+            class="story-text"
+          />
+        </section>
       </div>
     </section>
 
-    <div class="container-app section">
-      <!-- minmax(0,1fr): колонка контента не тянется за самым длинным
-           непереносимым словом, а сжимается под сетку; overflow-wrap:anywhere
-           переносит такие слова. Без этого одна длинная строка без пробелов
-           растягивала колонку на несколько тысяч пикселей -->
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-        <!-- Основной контент. max-w-[46rem] на текстовых блоках — строка около
-             80 символов, длиннее читать тяжело -->
-        <div class="min-w-0 wrap-anywhere">
-          <!-- Боли клиента -->
-          <section v-if="service.painPoints?.length">
-            <h2 class="content-heading">Знакомо?</h2>
-            <!-- Список — в карточке, как и пункты «Что входит» -->
-            <ul class="mt-6 max-w-184 space-y-4 rounded-lg border border-line bg-surface p-6">
-              <li
-                v-for="(pain, i) in service.painPoints"
-                :key="i"
-                class="flex gap-4 text-lg leading-[1.6] text-(--color-ink)"
-              >
-                <UIcon name="i-lucide-alert-circle" class="mt-1 h-5 w-5 shrink-0 text-accent-deep" />
-                <span>{{ pain.point }}</span>
-              </li>
-            </ul>
-          </section>
+    <!-- Коллекция картинок с заголовком -->
+    <ServicesGallery
+      :title="service.galleryTitle || 'Примеры работ'"
+      :items="service.gallery"
+      :alt="service.title"
+    />
 
-          <!-- Что входит -->
-          <section v-if="service.deliverables?.length" class="mt-14">
-            <h2 class="content-heading">Что входит</h2>
-            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:gap-6">
-              <div
-                v-for="(d, i) in service.deliverables"
-                :key="i"
-                class="rounded-lg border border-line bg-surface p-6"
-              >
-                <div class="flex items-start gap-3">
-                  <UIcon name="i-lucide-check" class="mt-1 h-5 w-5 shrink-0 text-success" />
-                  <h3 class="text-lg font-semibold leading-snug text-(--color-ink)">{{ d.item }}</h3>
-                </div>
-                <p v-if="d.description" class="mt-2 pl-8 text-base leading-[1.6] text-ink-muted">
-                  {{ d.description }}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Подробное описание (Lexical rich text): основной текст — тёмным -->
-          <section v-if="service.body" class="mt-14 max-w-184 [&_p]:text-(--color-ink)">
-            <RichTextRenderer :content="service.body" text-class="text-lg" />
-          </section>
-
-          <!-- FAQ: аккордеон из UI kit (Nuxt UI) -->
-          <section v-if="faqItems.length" class="mt-14">
-            <h2 class="content-heading">Частые вопросы</h2>
-            <UAccordion
-              :items="faqItems"
-              type="single"
-              collapsible
-              class="mt-4"
-              :ui="accordionUi"
-            />
-          </section>
-        </div>
-
-        <!-- Сайдбар: цена + CTA. Прилипает на 36px ниже верха экрана -->
-        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-9 lg:self-start">
-          <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
-            <p class="eyebrow text-(--color-ink)">Стоимость</p>
-            <p
-              v-if="priceLabel"
-              class="mt-3 text-[2rem] leading-[1.1] font-extrabold tracking-tight text-(--color-ink)"
+    <!-- Стоимость и заявка -->
+    <section
+      class="pricing container-article"
+      :aria-labelledby="`${headingId}-pricing`"
+    >
+      <div class="pricing-panel">
+        <div class="pricing-info">
+          <h2
+            :id="`${headingId}-pricing`"
+            class="story-heading"
+          >
+            Стоимость
+          </h2>
+          <p
+            v-if="priceLabel"
+            class="pricing-value"
+          >
+            от {{ priceLabel }} ₽
+            <span
+              v-if="unitLabel"
+              class="pricing-unit"
             >
-              от {{ priceLabel }} ₽
-              <span class="text-base font-medium tracking-normal text-ink-muted">/ {{ unitLabel }}</span>
-            </p>
-            <p v-else class="mt-3 text-base leading-[1.6] text-ink-muted">
-              Рассчитаем стоимость под ваш объект
-            </p>
-            <p v-if="service.pricing?.note" class="mt-2 text-base leading-normal text-ink-muted">
-              {{ service.pricing.note }}
-            </p>
-            <NuxtLink to="/contacts" class="btn-lime mt-6 w-full">
-              Оставить заявку
-              <UIcon name="i-lucide-arrow-right" class="h-4 w-4" aria-hidden="true" />
-            </NuxtLink>
-          </div>
-        </aside>
+              / {{ unitLabel }}
+            </span>
+          </p>
+          <p
+            v-else
+            class="pricing-value pricing-value--soft"
+          >
+            Рассчитем стоимость под ваш объект
+          </p>
+          <p
+            v-if="service.pricing?.note"
+            class="pricing-note"
+          >
+            {{ service.pricing.note }}
+          </p>
+        </div>
+        <NuxtLink
+          to="/contacts"
+          class="btn-lime pricing-cta"
+        >
+          Оставить заявку
+          <UIcon
+            name="i-lucide-arrow-right"
+            class="h-4 w-4"
+            aria-hidden="true"
+          />
+        </NuxtLink>
       </div>
-    </div>
+    </section>
 
-    <!-- Примеры работ по услуге: отдельный список-карусель -->
-    <ServicesProjectsCarousel
+    <!-- Другие проекты -->
+    <ServicesMoreProjects
       v-if="relatedProjects.length"
       :projects="relatedProjects"
-      title="Примеры работ"
     />
   </article>
 </template>
+
+<style scoped>
+/* Общие мерки страницы: кегли и отступы, как у референса на десктопе
+   (телефон и планшет — ниже, в media). Ими пользуются и секции-компоненты
+   (Hero, Gallery, MoreProjects) — переменные наследуются */
+.svc {
+  /* Приглушённый текст описания (20 px). ink-muted даёт 4.2:1 на креме —
+     ниже AA 4.5:1, поэтому мешаем его с ink: выходит 5.2:1 */
+  --svc-muted: color-mix(in srgb, var(--color-ink-muted) 82%, var(--color-ink));
+  /* Текст описания — 20 px */
+  --svc-text: 1.25rem;
+  /* Заголовок блока описания: 20 px */
+  --svc-h: 1.25rem;
+  /* Интерлиньяж описания — 28 px */
+  --svc-leading: 1.4;
+  /* Отступ между частями страницы */
+  --svc-block-gap: 2.5rem;
+  /* Отступы сетки описания */
+  --svc-col-gap: 1.5rem;
+  --svc-row-gap: 2.5rem;
+
+  /* Длинные строки без пробелов (например, ссылка) переносятся, а не
+     растягивают колонку */
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .svc {
+    --svc-h: 1.75rem;
+    --svc-block-gap: 3.75rem;
+    --svc-col-gap: 2.5rem;
+    --svc-row-gap: 3.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .svc {
+    --svc-h: 2rem;
+    --svc-block-gap: 5rem;
+    --svc-col-gap: 4rem;
+    --svc-row-gap: 5rem;
+  }
+}
+
+/* ---------- описание ---------- */
+.story {
+  padding-top: var(--svc-block-gap);
+}
+
+/* Сетка блоков: одна колонка на телефоне, две — от планшета */
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--svc-row-gap);
+}
+@media (min-width: 768px) {
+  .story-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--svc-col-gap);
+  }
+}
+
+.story-cell {
+  min-width: 0;
+}
+
+.story-heading {
+  margin: 0;
+  font-size: var(--svc-h);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+/* Текст блока — из редактора (Lexical) */
+.story-text {
+  margin-top: 1.25rem;
+  font-size: var(--svc-text);
+  font-weight: 500;
+  line-height: var(--svc-leading);
+  color: var(--svc-muted);
+}
+/* Вложенный рендер (абзац внутри пункта списка) не сбивает кегль, интерлиньяж
+   и цвет блока */
+.story-text :deep(.prose-content) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Пункты списка — с точкой-маркером в цвет акцента. Нумерованный список
+   сохраняет свои цифры: у него меняется только цвет маркера */
+.story-text :deep(ul) {
+  padding-left: 1.5rem;
+  list-style: none;
+}
+.story-text :deep(ul > li) {
+  position: relative;
+}
+.story-text :deep(ul > li)::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: -1.5rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-accent-deep);
+}
+.story-text :deep(ol) {
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+.story-text :deep(ol > li)::marker {
+  color: var(--color-accent-deep);
+}
+
+/* Отзыв клиента — курсивом, как цитата у референса */
+.story-cell--feedback .story-text {
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------- стоимость ---------- */
+.pricing {
+  padding-top: var(--svc-block-gap);
+}
+.pricing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-alt);
+}
+@media (min-width: 768px) {
+  .pricing-panel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+}
+.pricing-info {
+  min-width: 0;
+}
+.pricing-value {
+  margin: 1rem 0 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.pricing-value--soft {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--svc-muted);
+}
+.pricing-unit {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--svc-muted);
+}
+.pricing-note {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--svc-muted);
+}
+.pricing-cta {
+  flex: none;
+  align-self: flex-start;
+}
+</style>
