@@ -2,6 +2,15 @@
 import { computed } from 'vue'
 import type { Post } from '#shared/types/payload'
 
+/**
+ * /blog/[slug] — страница статьи.
+ *
+ * Оформление — как у посадочной услуги (/services/[slug]) и кейса
+ * (/portfolio/[slug]): хиро с заголовком, анонсом и обложкой → строка полей
+ * под фото (категория, дата, время чтения, автор, теги) → текст статьи →
+ * панель «Понравилась статья?». Секции и общие мерки страницы
+ * (.article-page) — общие, components/article.
+ */
 const route = useRoute()
 const slug = route.params.slug as string
 
@@ -17,7 +26,7 @@ const post = computed<Post>(() => data.value!.docs[0]!)
 // Связи Payload (number | Media / number | User / number | Category) → объекты
 const coverImage = computed(() => populated(post.value.coverImage))
 const author = computed(() => populated(post.value.author))
-// Категории те же, что у проектов; в шапке показываем первую
+// Категории те же, что у проектов; в строке полей показываем первую
 const categories = computed(() =>
   (post.value.categories ?? [])
     .map(c => populated(c))
@@ -50,10 +59,28 @@ function imgUrl(url?: string) {
   return url.startsWith('http') ? url : `${payloadBase}${url}`
 }
 
-function formatDate(date?: string) {
+function formatDate(date?: string | null) {
   if (!date) return ''
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(date))
 }
+
+/* ---------- строка полей под обложкой ---------- */
+// Показываются только заполненные
+const facts = computed(() =>
+  (
+    [
+      { label: 'Категория', value: categories.value[0]?.title },
+      { label: 'Дата публикации', value: formatDate(post.value.publishedAt) },
+      // Время чтения приходит в минутах, числом
+      { label: 'Время чтения', value: post.value.readingTime ? `${post.value.readingTime} мин` : '' },
+      { label: 'Автор', value: author.value?.name },
+      { label: 'Теги', value: tags.value.map(t => t.title).join(' · ') },
+    ] as { label: string, value?: string }[]
+  ).flatMap(({ label, value }) => {
+    const text = (value ?? '').trim()
+    return text ? [{ label, value: text }] : []
+  }),
+)
 
 // Article JSON-LD
 const articleJsonLd = computed(() => ({
@@ -79,85 +106,74 @@ useHead(() => ({
 </script>
 
 <template>
-  <article>
-    <!-- Hero статьи -->
-    <section class="bg-surface pt-16">
-      <div class="container-app">
-        <div class="mx-auto max-w-3xl pb-12">
-          <div class="mb-4 flex gap-3 text-sm text-ink-subtle">
-            <span v-if="categories[0]?.title" class="text-accent-deep">{{ categories[0].title }}</span>
-            <time v-if="post.publishedAt">{{ formatDate(post.publishedAt) }}</time>
-            <span v-if="post.readingTime">· {{ post.readingTime }} мин чтения</span>
-          </div>
-          <h1 class="page-title">{{ post.title }}</h1>
-          <p class="mt-4 text-lg text-ink-muted">{{ post.excerpt }}</p>
+  <article class="article-page post-page">
+    <!-- Хиро: заголовок, анонс, обложка и строка полей под ней -->
+    <ArticleHero
+      :title="post.title"
+      :subtitle="post.excerpt"
+      :image="coverImage"
+      :facts="facts"
+    />
 
-          <!-- Теги статьи: ключевые слова, отдельная сущность от категорий -->
-          <div v-if="tags.length" class="mt-6 flex flex-wrap gap-2">
-            <span
-              v-for="tag in tags"
-              :key="tag.id"
-              class="rounded-pill border border-line px-3.5 py-1.5 text-xs text-ink-muted"
-            >
-              {{ tag.title }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Текст статьи -->
+    <ArticleBody :content="post.content" />
 
-    <!-- Обложка -->
-    <div v-if="coverImage?.url" class="container-app">
-      <NuxtImg
-        :src="imgUrl(coverImage.url)"
-        :alt="coverImage.alt || post.title"
-        class="aspect-video w-full rounded-lg object-cover"
-        sizes="xl:880px 100vw"
-        format="webp,avif"
-      />
-    </div>
-
-    <!-- Контент -->
-    <section class="section">
-      <div class="container-app">
-        <div class="mx-auto max-w-3xl">
-          <RichTextRenderer :content="post.content" />
-
-          <!-- Автор -->
-          <div v-if="author" class="mt-12 flex items-center gap-4 border-t border-line pt-8">
-            <div>
-              <p class="font-medium text-(--color-ink)">{{ author.name }}</p>
-              <p class="text-sm text-ink-subtle">Автор</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="section bg-surface-alt">
-      <div class="container-app">
-        <div class="max-w-2xl">
-          <h2 class="section-title">Понравилась статья?</h2>
-          <p class="mt-4 text-ink-muted">
-            Подпишитесь на новые материалы или обсудите свой проект с нами.
-          </p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <NuxtLink to="/contacts" class="btn-lime">
-              Обсудить проект
-              <UIcon name="i-lucide-arrow-right" class="h-4 w-4" aria-hidden="true" />
-            </NuxtLink>
-            <UButton
-              to="/blog"
-              color="neutral"
-              variant="outline"
-              size="lg"
-            >
-              Все статьи
-            </UButton>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Подписка на новые материалы и заявка -->
+    <ArticleCta heading="Понравилась статья?">
+      <p class="cta-text">
+        Подпишитесь на новые материалы или обсудите свой проект с нами.
+      </p>
+      <template #actions>
+        <NuxtLink to="/contacts" class="btn-lime">
+          Обсудить проект
+          <UIcon name="i-lucide-arrow-right" class="h-4 w-4" aria-hidden="true" />
+        </NuxtLink>
+        <NuxtLink to="/blog" class="btn-outline">
+          Все статьи
+        </NuxtLink>
+      </template>
+    </ArticleCta>
   </article>
 </template>
+
+<style scoped>
+/* Панель — последняя часть страницы: до подвала — тот же отступ, что между
+   частями (на странице услуги и кейса его задаёт секция «Другие проекты») */
+.post-page {
+  padding-bottom: var(--article-block-gap, 2.5rem);
+}
+
+/* Пояснение в панели — тот же кегль, что у пояснения заявки на странице кейса */
+.cta-text {
+  margin: 1rem 0 0;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--article-muted);
+}
+
+/* Вторая кнопка панели — пилюля с обводкой вместо заливки. Размер — как у
+   кнопки заявки (.btn-lime): толщина обводки вычтена из полей */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(1rem - 1px) calc(1.75rem - 1px);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 40%, transparent);
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-ink);
+  transition:
+    border-color var(--duration-base) var(--ease-premium),
+    transform var(--duration-fast) var(--ease-premium);
+}
+.btn-outline:hover {
+  border-color: var(--color-ink);
+}
+.btn-outline:active {
+  transform: translateY(1px);
+}
+</style>

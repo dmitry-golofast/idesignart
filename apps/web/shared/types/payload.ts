@@ -521,18 +521,6 @@ export interface Page {
             blockType: 'content';
           }
         | {
-            title: string;
-            description?: string | null;
-            primaryCta?: {
-              label?: string | null;
-              href?: string | null;
-            };
-            variant?: ('dark' | 'accent') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'cta-banner';
-          }
-        | {
             eyebrow?: string | null;
             title: string;
             description?: string | null;
@@ -569,177 +557,26 @@ export interface Project {
    */
   slug: string;
   /**
-   * Краткое описание для карточек и мета-тегов.
+   * Краткое описание для карточек и мета-тегов. На странице кейса — подзаголовок в хиро.
    */
   excerpt: string;
   /**
-   * Обложка кейса (hero).
+   * Обложка кейса: фото в хиро страницы и в карточках.
    */
   coverImage: number | Media;
-  gallery?:
-    | {
-        image: number | Media;
-        caption?: string | null;
-        type?: ('before' | 'after' | 'render' | 'plan') | null;
-        id?: string | null;
-      }[]
-    | null;
   /**
-   * Тип проекта, стиль — формирует кластеры и фильтры.
-   */
-  categories?: (number | Category)[] | null;
-  /**
-   * Эти данные → структурированный сниппет в выдаче и фильтры на сайте.
-   */
-  details?: {
-    area?: number | null;
-    propertyType?: ('apartment' | 'house' | 'office' | 'hospitality' | 'retail' | 'other') | null;
-    style?: ('modern' | 'minimal' | 'scandi' | 'loft' | 'classic' | 'neoclassic' | 'japandi' | 'other') | null;
-    location?: string | null;
-    year?: number | null;
-    duration?: string | null;
-    budgetRange?: ('under-500k' | '500k-1m' | '1m-3m' | 'over-3m' | 'private') | null;
-  };
-  /**
-   * Что нужно было решить. Это SEO-контент — пишите подробно.
-   */
-  brief?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Что сделали и почему именно так.
-   */
-  solution?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  testimonial?: {
-    quote?: string | null;
-    author?: string | null;
-    role?: string | null;
-    photo?: (number | null) | Media;
-  };
-  /**
-   * Показывать на главной в «Избранных проектах».
-   */
-  featured?: boolean | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    noindex?: boolean | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Категории проектов и услуг: квартира, офис, визуализация и т.д. — основа для SEO-кластеров. Категории типа «Проект» становятся фильтрами в блоке «Наши работы».
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  title: string;
-  slug: string;
-  /**
-   * Меньше число — выше в фильтрах блока «Наши работы».
-   */
-  order?: number | null;
-  /**
-   * Для SEO — выводится на странице категории.
-   */
-  description?: string | null;
-  type: 'project' | 'service' | 'style';
-  seoImage?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Каждая услуга = отдельная посадочная страница под SEO/рекламу.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  title: string;
-  /**
-   * URL: /services/{slug}
-   */
-  slug: string;
-  /**
-   * Фото для карточки в блоке «Чем мы можем помочь» (сетка на главной и /services).
-   */
-  cardImage?: (number | null) | Media;
-  /**
-   * Короткий caps-подзаголовок под названием услуги (2–4 слова).
-   */
-  tagline?: string | null;
-  /**
-   * 1 предложение для карточки в сетке услуг.
-   */
-  shortDescription: string;
-  /**
-   * H1 посадочной страницы услуги.
-   */
-  heroHeadline: string;
-  heroSubheadline?: string | null;
-  heroImage?: (number | null) | Media;
-  /**
-   * Строка полей под фото в хиро страницы. Показываются только заполненные.
+   * Строка полей под фото в хиро страницы. Показываются только заполненные — всего не больше шести. Пустое поле берётся из «Параметров проекта».
    */
   heroFacts?: {
     client?: string | null;
     location?: string | null;
-    /**
-     * Пусто — подставляется название услуги.
-     */
     service?: string | null;
     projectType?: string | null;
     year?: string | null;
     budget?: string | null;
   };
-  galleryTitle?: string | null;
   /**
-   * Фотографии и визуализации по услуге — сеткой под описанием.
-   */
-  gallery?:
-    | {
-        image: number | Media;
-        caption?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Шесть блоков описания. Заполняйте нужные — пустые на странице не показываются.
+   * Шесть блоков описания. Это SEO-контент — пишите подробно. Заполняйте нужные — пустые на странице не показываются.
    */
   story?: {
     overview?: {
@@ -821,6 +658,151 @@ export interface Service {
      * Показывается курсивом, как цитата.
      */
     feedback?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  galleryTitle?: string | null;
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        /**
+         * Плашка в углу картинки («До», «План» и т. п.).
+         */
+        type?: ('before' | 'after' | 'render' | 'plan') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Тип проекта, стиль — формирует кластеры и фильтры.
+   */
+  categories?: (number | Category)[] | null;
+  /**
+   * Эти данные → карточки, структурированный сниппет в выдаче и фильтры на сайте, а также — с запасом — строка полей под фото.
+   */
+  details?: {
+    area?: number | null;
+    propertyType?: ('apartment' | 'house' | 'office' | 'hospitality' | 'retail' | 'other') | null;
+    style?: ('modern' | 'minimal' | 'scandi' | 'loft' | 'classic' | 'neoclassic' | 'japandi' | 'other') | null;
+    location?: string | null;
+    year?: number | null;
+    duration?: string | null;
+    budgetRange?: ('under-500k' | '500k-1m' | '1m-3m' | 'over-3m' | 'private') | null;
+  };
+  /**
+   * Показывать на главной в «Избранных проектах».
+   */
+  featured?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    noindex?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Категории проектов и услуг: квартира, офис, визуализация и т.д. — основа для SEO-кластеров. Категории типа «Проект» становятся фильтрами в блоке «Наши работы».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * Меньше число — выше в фильтрах блока «Наши работы».
+   */
+  order?: number | null;
+  /**
+   * Для SEO — выводится на странице категории.
+   */
+  description?: string | null;
+  type: 'project' | 'service' | 'style';
+  seoImage?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Каждая услуга = отдельная посадочная страница под SEO/рекламу.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  /**
+   * URL: /services/{slug}
+   */
+  slug: string;
+  /**
+   * Фото для карточки в блоке «Чем мы можем помочь» (сетка на главной и /services).
+   */
+  cardImage?: (number | null) | Media;
+  /**
+   * Короткий caps-подзаголовок под названием услуги (2–4 слова).
+   */
+  tagline?: string | null;
+  /**
+   * 1 предложение для карточки в сетке услуг.
+   */
+  shortDescription: string;
+  /**
+   * H1 посадочной страницы услуги.
+   */
+  heroHeadline: string;
+  heroSubheadline?: string | null;
+  heroImage?: (number | null) | Media;
+  galleryTitle?: string | null;
+  /**
+   * Фотографии и визуализации по услуге — сеткой под описанием.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Два блока описания — «Обзор» и «Наше решение». Пустые на странице не показываются.
+   */
+  story?: {
+    overview?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    solution?: {
       root: {
         type: string;
         children: {
@@ -1427,21 +1409,6 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        'cta-banner'?:
-          | T
-          | {
-              title?: T;
-              description?: T;
-              primaryCta?:
-                | T
-                | {
-                    label?: T;
-                    href?: T;
-                  };
-              variant?: T;
-              id?: T;
-              blockName?: T;
-            };
         'contact-form'?:
           | T
           | {
@@ -1473,6 +1440,27 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   coverImage?: T;
+  heroFacts?:
+    | T
+    | {
+        client?: T;
+        location?: T;
+        service?: T;
+        projectType?: T;
+        year?: T;
+        budget?: T;
+      };
+  story?:
+    | T
+    | {
+        overview?: T;
+        challenge?: T;
+        solution?: T;
+        features?: T;
+        result?: T;
+        feedback?: T;
+      };
+  galleryTitle?: T;
   gallery?:
     | T
     | {
@@ -1492,16 +1480,6 @@ export interface ProjectsSelect<T extends boolean = true> {
         year?: T;
         duration?: T;
         budgetRange?: T;
-      };
-  brief?: T;
-  solution?: T;
-  testimonial?:
-    | T
-    | {
-        quote?: T;
-        author?: T;
-        role?: T;
-        photo?: T;
       };
   featured?: T;
   meta?:
@@ -1529,16 +1507,6 @@ export interface ServicesSelect<T extends boolean = true> {
   heroHeadline?: T;
   heroSubheadline?: T;
   heroImage?: T;
-  heroFacts?:
-    | T
-    | {
-        client?: T;
-        location?: T;
-        service?: T;
-        projectType?: T;
-        year?: T;
-        budget?: T;
-      };
   galleryTitle?: T;
   gallery?:
     | T
@@ -1551,11 +1519,7 @@ export interface ServicesSelect<T extends boolean = true> {
     | T
     | {
         overview?: T;
-        challenge?: T;
         solution?: T;
-        features?: T;
-        result?: T;
-        feedback?: T;
       };
   pricing?:
     | T

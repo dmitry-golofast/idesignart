@@ -67,31 +67,6 @@ export const Services: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
     },
-    // ===== Строка полей под фото в хиро =====
-    // Как строка Client / Location / Service / … на референсе (primedecor):
-    // подпись сверху, значение под ней, шесть колонок в одну строку
-    {
-      name: 'heroFacts',
-      type: 'group',
-      label: 'Поля под фото',
-      admin: {
-        description:
-          'Строка полей под фото в хиро страницы. Показываются только заполненные.',
-      },
-      fields: [
-        { name: 'client', type: 'text', label: 'Клиент' },
-        { name: 'location', type: 'text', label: 'Локация' },
-        {
-          name: 'service',
-          type: 'text',
-          label: 'Услуга',
-          admin: { description: 'Пусто — подставляется название услуги.' },
-        },
-        { name: 'projectType', type: 'text', label: 'Тип проекта' },
-        { name: 'year', type: 'text', label: 'Год реализации' },
-        { name: 'budget', type: 'text', label: 'Бюджет' },
-      ],
-    },
     // ===== Коллекция картинок =====
     // Сетка фотографий и визуализаций с общим заголовком — на месте
     // Before / After у референса
@@ -121,30 +96,20 @@ export const Services: CollectionConfig = {
       ],
     },
     // ===== Описание услуги =====
-    // Шесть необязательных блоков — как описание проекта у референса
-    // (primedecor): Overview / The Challenge / Our Solution / Key Features /
-    // The Result / Client Feedback. На странице идут в две колонки; пустые
-    // не показываются
+    // Два необязательных блока — «Обзор» и «Наше решение» (как Overview / Our
+    // Solution в описании проекта у референса — primedecor). На странице идут
+    // в две колонки; пустые не показываются
     {
       name: 'story',
       type: 'group',
       label: 'Описание услуги',
       admin: {
         description:
-          'Шесть блоков описания. Заполняйте нужные — пустые на странице не показываются.',
+          'Два блока описания — «Обзор» и «Наше решение». Пустые на странице не показываются.',
       },
       fields: [
         { name: 'overview', type: 'richText', label: 'Обзор' },
-        { name: 'challenge', type: 'richText', label: 'Задача' },
         { name: 'solution', type: 'richText', label: 'Наше решение' },
-        { name: 'features', type: 'richText', label: 'Ключевые особенности' },
-        { name: 'result', type: 'richText', label: 'Результат' },
-        {
-          name: 'feedback',
-          type: 'richText',
-          label: 'Отзыв клиента',
-          admin: { description: 'Показывается курсивом, как цитата.' },
-        },
       ],
     },
     {

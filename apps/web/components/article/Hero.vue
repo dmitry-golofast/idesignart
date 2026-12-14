@@ -2,21 +2,23 @@
 import type { Media } from '#shared/types/payload'
 
 /**
- * ServicesHero — хиро страницы услуги: заголовок и подзаголовок, крупное
- * фото и строка полей под ним (как Client / Location / Service / … на
- * референсе — primedecor.framer.website, страница проекта).
+ * ArticleHero — хиро страницы-«статьи» (услуга, кейс): заголовок и
+ * подзаголовок, крупное фото и строка полей под ним (как Client / Location /
+ * Service / … на референсе — primedecor.framer.website, страница проекта).
+ * Строка полей — только у кейса; у услуги под фото сразу идёт описание.
  *
  * Заголовок стоит слева, подзаголовок — у правого края, и оба выровнены по
  * нижней строке. Фото — на всю ширину контейнера, 16:9, без скруглений.
  * Под фото — строка полей: подпись сверху, значение под ней.
  *
  * Цвета и кегли приглушённого текста приходят переменными со страницы
- * услуги (--svc-muted, --svc-*); здесь — только запасные значения.
+ * (.article-page — main.css: --article-muted, --article-*); здесь — только
+ * запасные значения.
  */
 defineProps<{
   title: string
   subtitle?: string | null
-  /** Фото из CMS: heroImage, а если его нет — cardImage */
+  /** Фото из CMS: у услуги — heroImage, а если его нет — cardImage; у кейса — coverImage */
   image?: Media | null
   /** Строка полей под фото — только заполненные */
   facts?: { label: string, value: string }[]
@@ -41,7 +43,7 @@ const payloadBase = useRuntimeConfig().public.payloadApiUrl as string
       </p>
     </div>
 
-    <!-- alt — название услуги: alt у файлов в медиатеке не заполнен -->
+    <!-- alt — название страницы: alt у файлов в медиатеке не заполнен -->
     <figure
       v-if="image?.url"
       class="hero-media"
@@ -127,23 +129,18 @@ const payloadBase = useRuntimeConfig().public.payloadApiUrl as string
 .hero-sub {
   max-width: 19rem;
   margin: 0 0 0.4rem;
-  font-size: var(--svc-text, 1.25rem);
+  font-size: var(--article-text, 1.25rem);
   font-weight: 500;
-  line-height: var(--svc-leading, 1.4);
-  color: var(--svc-muted, var(--color-ink-muted));
+  line-height: var(--article-leading, 1.4);
+  color: var(--article-muted, var(--color-ink-muted));
 }
 
 /* ---------- фото ---------- */
 .hero-media {
   aspect-ratio: 16 / 9;
-  margin: 0 0 2.5rem;
+  margin: 0;
   overflow: hidden;
   background-color: var(--color-surface-alt);
-}
-@media (min-width: 1024px) {
-  .hero-media {
-    margin-bottom: 3rem;
-  }
 }
 .hero-img {
   display: block;
@@ -161,12 +158,19 @@ const payloadBase = useRuntimeConfig().public.payloadApiUrl as string
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem 1rem;
-  margin: 0;
+  /* Отступ от фото — на строке полей: без неё хиро заканчивается фото, и до
+     следующей части страницы остаётся обычный отступ между частями */
+  margin: 2.5rem 0 0;
 }
 @media (min-width: 768px) {
   .hero-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.5rem 1.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-facts {
+    margin-top: 3rem;
   }
 }
 @media (min-width: 1200px) {
@@ -197,14 +201,14 @@ const payloadBase = useRuntimeConfig().public.payloadApiUrl as string
   min-width: 0;
 }
 .hero-fact dt {
-  font-size: var(--svc-text, 1.25rem);
+  font-size: var(--article-text, 1.25rem);
   font-weight: 500;
-  line-height: var(--svc-leading, 1.4);
-  color: var(--svc-muted, var(--color-ink-muted));
+  line-height: var(--article-leading, 1.4);
+  color: var(--article-muted, var(--color-ink-muted));
 }
 .hero-fact dd {
   margin: 0.5rem 0 0;
-  font-size: var(--svc-text, 1.25rem);
+  font-size: var(--article-text, 1.25rem);
   font-weight: 500;
   line-height: 1.35;
   color: var(--color-ink);

@@ -5,7 +5,6 @@ import { PortfolioBlock } from '../blocks/PortfolioBlock'
 import { ProcessBlock } from '../blocks/ProcessBlock'
 import { TestimonialsBlock } from '../blocks/TestimonialsBlock'
 import { ContentBlock } from '../blocks/ContentBlock'
-import { CtaBlock } from '../blocks/CtaBlock'
 import { ContactBlock } from '../blocks/ContactBlock'
 import { AboutBlock } from '../blocks/AboutBlock'
 import { AboutRibbonBlock } from '../blocks/AboutRibbonBlock'
@@ -64,7 +63,6 @@ export const Pages: CollectionConfig = {
         BrandWallBlock,
         TestimonialsBlock,
         ContentBlock,
-        CtaBlock,
         ContactBlock,
       ],
     },

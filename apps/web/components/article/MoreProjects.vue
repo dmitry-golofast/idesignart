@@ -2,8 +2,8 @@
 import type { Project } from '#shared/types/payload'
 
 /**
- * ServicesMoreProjects — «Другие проекты» внизу страницы услуги: большие
- * карточки проектов в две колонки.
+ * ArticleMoreProjects — «Другие проекты» внизу страницы-«статьи» (услуга,
+ * кейс): большие карточки проектов в две колонки.
  *
  * Размер и вид — как у «More projects» на референсе (primedecor.framer.website,
  * страница проекта): по центру строка-надзаголовок и крупный заголовок, под
@@ -15,8 +15,8 @@ import type { Project } from '#shared/types/payload'
  * «Смотреть проект» — тоже как у референса. На касании наведения нет, поэтому
  * строка показывается только устройствам с мышью (hover: hover).
  *
- * Цвета и кегли приходят переменными со страницы услуги (--svc-*); здесь —
- * только запасные значения.
+ * Цвета и кегли приходят переменными со страницы (.article-page — main.css:
+ * --article-*); здесь — только запасные значения.
  */
 const props = defineProps<{
   projects: Project[]
@@ -204,7 +204,7 @@ const bandItems = Array.from({ length: 12 }, (_, i) => i)
   line-height: 1.5;
   text-align: center;
   text-transform: uppercase;
-  color: var(--svc-muted, var(--color-ink-muted));
+  color: var(--article-muted, var(--color-ink-muted));
 }
 
 /* Кегль — как у заголовка «More projects» на референсе: 44 → 60 → 80 px */
@@ -393,7 +393,7 @@ const bandItems = Array.from({ length: 12 }, (_, i) => i)
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--svc-muted, var(--color-ink-muted));
+  color: var(--article-muted, var(--color-ink-muted));
 }
 
 .card-meta {
@@ -404,7 +404,7 @@ const bandItems = Array.from({ length: 12 }, (_, i) => i)
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--svc-muted, var(--color-ink-muted));
+  color: var(--article-muted, var(--color-ink-muted));
 }
 .card-meta p {
   margin: 0;

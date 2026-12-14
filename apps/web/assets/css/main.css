@@ -101,6 +101,46 @@
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 4vw, 2rem);
   }
+  /* Страница-«статья» (услуга, кейс): общие мерки страницы — кегли и
+     отступы, как у референса (primedecor) на десктопе; телефон и планшет —
+     в media ниже. Ими пользуются и секции-компоненты
+     (components/article/*.vue) — переменные наследуются */
+  .article-page {
+    /* Приглушённый текст описания (20 px). ink-muted даёт 4.2:1 на креме —
+       ниже AA 4.5:1, поэтому мешаем его с ink: выходит 5.2:1 */
+    --article-muted: color-mix(in srgb, var(--color-ink-muted) 82%, var(--color-ink));
+    /* Текст описания — 20 px */
+    --article-text: 1.25rem;
+    /* Заголовок блока описания: 20 px */
+    --article-h: 1.25rem;
+    /* Интерлиньяж описания — 28 px */
+    --article-leading: 1.4;
+    /* Отступ между частями страницы */
+    --article-block-gap: 2.5rem;
+    /* Отступы сетки описания */
+    --article-col-gap: 1.5rem;
+    --article-row-gap: 2.5rem;
+
+    /* Длинные строки без пробелов (например, ссылка) переносятся, а не
+       растягивают колонку */
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 768px) {
+    .article-page {
+      --article-h: 1.75rem;
+      --article-block-gap: 3.75rem;
+      --article-col-gap: 2.5rem;
+      --article-row-gap: 3.75rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .article-page {
+      --article-h: 2rem;
+      --article-block-gap: 5rem;
+      --article-col-gap: 4rem;
+      --article-row-gap: 5rem;
+    }
+  }
   .container-wide {
     max-width: var(--container-wide);
   }
@@ -204,20 +244,6 @@
     letter-spacing: -0.03em;
     line-height: 1.05;
     font-size: clamp(2.5rem, 5vw, 5.5rem);
-  }
-
-  /* Заголовок раздела внутри контента посадочной страницы (услуга, кейс).
-     Умеренный размер вместо крупных секционных (.section-title) — страница
-     читается как статья: h1 → .content-heading → текст.
-     Гарнитура, вес и цвет — из глобального правила h1–h4 */
-  .content-heading {
-    font-size: 1.375rem;
-    line-height: 1.25;
-  }
-  @media (min-width: 1024px) {
-    .content-heading {
-      font-size: 1.625rem;
-    }
   }
 
   /* Statement — крупный центрированный текст-утверждение (секции-манифесты) */

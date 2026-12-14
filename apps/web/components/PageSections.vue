@@ -54,7 +54,6 @@ const Achievements = resolveComponent('BlocksAchievements')
 const BrandWall = resolveComponent('BlocksBrandWall')
 const TestimonialsSection = resolveComponent('BlocksTestimonialsSection')
 const ContentSection = resolveComponent('BlocksContentSection')
-const CtaBanner = resolveComponent('BlocksCtaBanner')
 const ContactForm = resolveComponent('BlocksContactForm')
 
 const blockMap: Record<string, any> = {
@@ -68,7 +67,6 @@ const blockMap: Record<string, any> = {
   'brand-wall': BrandWall,
   'testimonials': TestimonialsSection,
   'content': ContentSection,
-  'cta-banner': CtaBanner,
   'contact-form': ContactForm,
 }
 

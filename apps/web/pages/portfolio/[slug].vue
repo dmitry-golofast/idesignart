@@ -7,12 +7,19 @@ import type { Project } from '#shared/types/payload'
  * Главный SEO-актив для long-tail трафика.
  * Структура по REFERENCES_AND_STRATEGY.md п. 3.4.
  *
- * Скелет и типографика — как у посадочной услуги (/services/[slug]):
- * hero с заголовком text-h1 → контент слева (max-w-[46rem]) и липкая
- * карточка справа с параметрами проекта и кнопкой заявки.
+ * Макет — как у посадочной услуги (/services/[slug]): хиро с фото и строкой
+ * полей под ним → описание из шести блоков в две колонки → галерея с
+ * заголовком → заявка «Хотите так же?» → «Другие проекты». Секции и общие
+ * мерки страницы (.article-page) — общие, components/article; различия —
+ * в полях: строка под фото собирается ещё и из параметров проекта, вместо
+ * стоимости — приглашение, вместо выбранных вручную проектов — остальные
+ * кейсы сайта.
  */
 const route = useRoute()
 const slug = route.params.slug as string
+
+// Запрос уходит первым и ждёт вместе с запросом кейса, а не после него
+const { data: otherData } = useProjects({ limit: 12 })
 
 const { data, error } = await useProject(slug)
 
@@ -34,142 +41,133 @@ useSeo({
   type: 'article',
 })
 
-const config = useRuntimeConfig()
-const payloadBase = config.public.payloadApiUrl as string
-
-function imgUrl(url?: string) {
-  if (!url) return ''
-  return url.startsWith('http') ? url : `${payloadBase}${url}`
-}
-
-const details = computed(() => project.value.details || {})
-
+/* ---------- строка полей под фото в хиро ---------- */
+// Значение из группы «Поля под фото» главнее; пустое поле берётся из
+// «Параметров проекта». Всего в строке не больше шести полей: когда клиент и
+// услуга не заполнены, свободные места занимают стиль и срок
 const propertyLabels: Record<string, string> = {
-  apartment: 'Квартира', house: 'Дом', office: 'Офис',
-  hospitality: 'HoReCa', retail: 'Retail', other: 'Другое',
+  apartment: 'Квартира',
+  house: 'Дом',
+  office: 'Офис',
+  hospitality: 'HoReCa',
+  retail: 'Retail',
+  other: 'Другое',
 }
 const styleLabels: Record<string, string> = {
-  modern: 'Современный', minimal: 'Минимализм', scandi: 'Скандинавский',
-  loft: 'Лофт', classic: 'Классика', neoclassic: 'Неоклассика', japandi: 'Джапанди',
+  modern: 'Современный',
+  minimal: 'Минимализм',
+  scandi: 'Скандинавский',
+  loft: 'Лофт',
+  classic: 'Классика',
+  neoclassic: 'Неоклассика',
+  japandi: 'Джапанди',
+}
+const budgetLabels: Record<string, string> = {
+  'under-500k': 'до 500 тыс ₽',
+  '500k-1m': '500 тыс – 1 млн ₽',
+  '1m-3m': '1–3 млн ₽',
+  'over-3m': '3+ млн ₽',
 }
 
-// Параметры проекта — в карточке справа (там, где у услуги цена).
-// Выводим только заполненные
-const facts = computed(() =>
-  (
-    [
-      { label: 'Площадь', value: details.value.area ? `${details.value.area} м²` : '' },
-      {
-        label: 'Тип',
-        value: details.value.propertyType
-          ? propertyLabels[details.value.propertyType] || details.value.propertyType
-          : '',
-      },
-      {
-        label: 'Стиль',
-        value: details.value.style ? styleLabels[details.value.style] || details.value.style : '',
-      },
-      { label: 'Срок', value: details.value.duration || '' },
-    ] as { label: string, value: string }[]
-  ).filter(f => f.value),
-)
+const facts = computed(() => {
+  const f = project.value.heroFacts
+  const d = project.value.details
+  // Диапазон «Не указан» — то же, что пустой
+  const budget = d?.budgetRange && d.budgetRange !== 'private' ? budgetLabels[d.budgetRange] : ''
+  const propertyType = d?.propertyType ? propertyLabels[d.propertyType] || d.propertyType : ''
+  const all = [
+    { label: 'Клиент', value: f?.client },
+    { label: 'Локация', value: f?.location || d?.location },
+    { label: 'Услуга', value: f?.service },
+    {
+      label: 'Тип проекта',
+      value: f?.projectType || [propertyType, d?.area ? `${d.area} м²` : ''].filter(Boolean).join(' · '),
+    },
+    // Год приходит числом — строкой делаем сами
+    { label: 'Год реализации', value: f?.year || d?.year?.toString() },
+    { label: 'Бюджет', value: f?.budget || budget },
+    { label: 'Стиль', value: d?.style ? styleLabels[d.style] || d.style : '' },
+    { label: 'Срок', value: d?.duration },
+  ]
+  return all
+    .flatMap(({ label, value }) => {
+      const text = (value ?? '').trim()
+      return text ? [{ label, value: text }] : []
+    })
+    .slice(0, 6)
+})
+
+/* ---------- описание проекта ---------- */
+// Шесть блоков группы «Описание проекта»; показываются только заполненные
+const storyBlocks = useStoryBlocks(() => project.value.story)
+
+/* ---------- другие проекты ---------- */
+// Остальные кейсы с обложкой: сначала из тех же категорий, дальше — в порядке
+// сайта (избранные, затем свежие). Четыре карточки — два ряда
+const categoryIdsOf = (p: Project) =>
+  (p.categories ?? []).flatMap((c) => {
+    const id = populated(c)?.id ?? (typeof c === 'number' ? c : null)
+    return id === null ? [] : [id]
+  })
+
+const otherProjects = computed<Project[]>(() => {
+  const current = project.value
+  const categories = new Set(categoryIdsOf(current))
+  const sameCategory = (p: Project) =>
+    categoryIdsOf(p).some(id => categories.has(id)) ? 1 : 0
+  return (otherData.value?.docs ?? [])
+    .filter(p => p.id !== current.id && populated(p.coverImage)?.url)
+    .toSorted((a, b) => sameCategory(b) - sameCategory(a))
+    .slice(0, 4)
+})
 </script>
 
 <template>
-  <article>
-    <!-- Hero — как на странице услуги. Цвет задаётся на самом заголовке:
-         глобальное правило h1–h4 в main.css (color: var(--color-ink)) не даёт
-         унаследовать светлый цвет контейнера -->
-    <section class="relative flex min-h-[60vh] items-end overflow-hidden bg-(--color-ink) pt-24">
-      <NuxtImg
-        v-if="coverImage?.url"
-        :src="imgUrl(coverImage.url)"
-        :alt="coverImage.alt || project.title"
-        class="absolute inset-0 h-full w-full object-cover opacity-60"
-        sizes="lg:100vw 2xl:100vw 100vw"
-        format="webp,avif"
-        preload
-      />
-      <div class="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
-      <div class="container-app relative z-10 pb-16 text-(--color-canvas)">
-        <h1 class="max-w-3xl font-display text-h1 text-(--color-canvas)">{{ project.title }}</h1>
-        <p v-if="project.excerpt" class="mt-4 max-w-xl text-lg text-(--color-canvas)/80">
-          {{ project.excerpt }}
-        </p>
-      </div>
-    </section>
+  <article class="article-page">
+    <!-- Хиро: заголовок, подзаголовок, обложка и строка полей под ней -->
+    <ArticleHero
+      :title="project.title"
+      :subtitle="project.excerpt"
+      :image="coverImage"
+      :facts="facts"
+    />
 
-    <div class="container-app section">
-      <!-- minmax(0,1fr) + overflow-wrap:anywhere — колонка контента не тянется
-           за непереносимыми словами (та же защита, что на странице услуги) -->
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-        <!-- Основной контент -->
-        <div class="min-w-0 wrap-anywhere">
-          <!-- Задача -->
-          <section v-if="project.brief">
-            <h2 class="content-heading">Задача</h2>
-            <RichTextRenderer
-              :content="project.brief"
-              text-class="text-lg"
-              class="mt-6 max-w-184 [&_p]:text-(--color-ink)"
-            />
-          </section>
+    <!-- Описание проекта: шесть блоков в две колонки -->
+    <ArticleStory
+      :blocks="storyBlocks"
+      label="О проекте"
+    />
 
-          <!-- Решение -->
-          <section v-if="project.solution" class="mt-14">
-            <h2 class="content-heading">Решение</h2>
-            <RichTextRenderer
-              :content="project.solution"
-              text-class="text-lg"
-              class="mt-6 max-w-184 [&_p]:text-(--color-ink)"
-            />
-          </section>
+    <!-- Галерея с заголовком -->
+    <ArticleGallery
+      :title="project.galleryTitle || 'Галерея проекта'"
+      :items="project.gallery"
+      :alt="project.title"
+    />
 
-          <!-- Галерея: все картинки из CMS одной каруселью -->
-          <PortfolioGalleryCarousel
-            v-if="project.gallery?.length"
-            class="mt-14"
-            :gallery="project.gallery"
-            :title="project.title"
-          />
+    <!-- Заявка: вместо стоимости на странице услуги -->
+    <ArticleCta heading="Хотите так же?">
+      <p class="cta-text">
+        Расскажите о своём объекте: предложим решения и рассчитаем стоимость.
+      </p>
+    </ArticleCta>
 
-          <!-- Отзыв — карточка, как вопросы FAQ на странице услуги -->
-          <section v-if="project.testimonial?.quote" class="mt-14">
-            <h2 class="content-heading">Отзыв</h2>
-            <figure class="mt-6 max-w-184 rounded-lg border border-line bg-surface p-6 lg:p-7">
-              <blockquote class="text-lg leading-[1.6] text-(--color-ink)">
-                «{{ project.testimonial.quote }}»
-              </blockquote>
-              <figcaption class="mt-4 text-base text-ink-muted">
-                <span class="font-semibold text-(--color-ink)">{{ project.testimonial.author }}</span>
-                <template v-if="project.testimonial.role"> · {{ project.testimonial.role }}</template>
-              </figcaption>
-            </figure>
-          </section>
-        </div>
-
-        <!-- Сайдбар: параметры проекта + CTA (у услуги здесь цена).
-             Прилипает на 36px ниже верха экрана -->
-        <aside class="min-w-0 wrap-anywhere lg:sticky lg:top-9 lg:self-start">
-          <div class="rounded-lg border border-line bg-surface p-6 lg:p-7">
-            <p class="eyebrow text-(--color-ink)">О проекте</p>
-            <dl v-if="facts.length" class="mt-4">
-              <div
-                v-for="f in facts"
-                :key="f.label"
-                class="flex items-baseline justify-between gap-6 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0"
-              >
-                <dt class="text-base text-ink-muted">{{ f.label }}</dt>
-                <dd class="text-right text-base font-medium text-(--color-ink)">{{ f.value }}</dd>
-              </div>
-            </dl>
-            <NuxtLink to="/contacts" class="btn-lime mt-6 w-full">
-              Оставить заявку
-              <UIcon name="i-lucide-arrow-right" class="h-4 w-4" aria-hidden="true" />
-            </NuxtLink>
-          </div>
-        </aside>
-      </div>
-    </div>
+    <!-- Другие проекты -->
+    <ArticleMoreProjects
+      v-if="otherProjects.length"
+      :projects="otherProjects"
+    />
   </article>
 </template>
+
+<style scoped>
+/* Пояснение в панели заявки — тот же кегль, что у запасной строки стоимости
+   на странице услуги */
+.cta-text {
+  margin: 1rem 0 0;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--article-muted);
+}
+</style>

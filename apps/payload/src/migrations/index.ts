@@ -23,6 +23,9 @@ import * as migration_20261209_233000_testimonials_photo_rating from './20261209
 import * as migration_20261210_160000_service_hero_facts_gallery from './20261210_160000_service_hero_facts_gallery';
 import * as migration_20261210_170500_service_story_blocks from './20261210_170500_service_story_blocks';
 import * as migration_20261210_180000_settings_contacts_page from './20261210_180000_settings_contacts_page';
+import * as migration_20261211_130000_project_hero_facts_story_blocks from './20261211_130000_project_hero_facts_story_blocks';
+import * as migration_20261211_150000_service_drop_hero_facts_and_story_blocks from './20261211_150000_service_drop_hero_facts_and_story_blocks';
+import * as migration_20261211_153000_drop_cta_banner_block from './20261211_153000_drop_cta_banner_block';
 
 export const migrations = [
   {
@@ -149,5 +152,20 @@ export const migrations = [
     up: migration_20261210_180000_settings_contacts_page.up,
     down: migration_20261210_180000_settings_contacts_page.down,
     name: '20261210_180000_settings_contacts_page',
+  },
+  {
+    up: migration_20261211_130000_project_hero_facts_story_blocks.up,
+    down: migration_20261211_130000_project_hero_facts_story_blocks.down,
+    name: '20261211_130000_project_hero_facts_story_blocks',
+  },
+  {
+    up: migration_20261211_150000_service_drop_hero_facts_and_story_blocks.up,
+    down: migration_20261211_150000_service_drop_hero_facts_and_story_blocks.down,
+    name: '20261211_150000_service_drop_hero_facts_and_story_blocks',
+  },
+  {
+    up: migration_20261211_153000_drop_cta_banner_block.up,
+    down: migration_20261211_153000_drop_cta_banner_block.down,
+    name: '20261211_153000_drop_cta_banner_block',
   },
 ];
